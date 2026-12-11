@@ -1915,6 +1915,13 @@ issues a link, and issuing reopens a revoked one. It writes the same
 with the template's switch off: the switch is whether the scheduler chases on
 its own, not whether a person may.
 
+**The review request can be sent by hand too**, from its own card beside
+the follow-ups (`sendReviewRequestAction`), only on an `ACCEPTED` quote and
+only once (`reviewRequestState`): after that the card says when it went.
+With no `ReviewLink` to leave a review on, the card says so and points at
+`/settings/reviews` rather than offering a button `sendToCustomer` would
+refuse.
+
 > **A follow-up mints a fresh link, beside the one the first email carried.**
 > There is no way around minting one — only the hash is stored, so an issued
 > token can never be read back to put in a new email. The old one keeps working:

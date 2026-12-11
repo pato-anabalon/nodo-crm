@@ -48,13 +48,46 @@ function useIgnoreFormReset(
   )
 }
 
+type CheckedState = React.ComponentProps<typeof CheckboxPrimitive.Root>["checked"]
+
+/**
+ * An uncontrolled checkbox is held here, so it goes through the same guard.
+ *
+ * Left to Radix, `defaultChecked` is read once, at mount, and a reset puts the
+ * box back to it — not to the `defaultChecked` the page has since been
+ * re-rendered with. Ticking "Send this email" and saving stored it, the
+ * revalidated page said ticked, and the box went back to unticked, until the
+ * screen was left and reopened. Held as state, a reset's call is dropped like
+ * a controlled one's, and a new `defaultChecked` from the server is taken up.
+ */
+function useOwnState(defaultChecked: CheckedState) {
+  const [own, setOwn] = React.useState<CheckedState>(defaultChecked ?? false)
+  const [seen, setSeen] = React.useState(defaultChecked)
+  if (seen !== defaultChecked) {
+    setSeen(defaultChecked)
+    setOwn(defaultChecked ?? false)
+  }
+  return [own, setOwn] as const
+}
+
 function Checkbox({
   className,
+  checked,
+  defaultChecked,
   onCheckedChange,
   ...props
 }: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
   const ref = React.useRef<HTMLButtonElement>(null)
-  const handleChange = useIgnoreFormReset(ref, onCheckedChange)
+  const controlled = checked !== undefined
+  const [own, setOwn] = useOwnState(defaultChecked)
+  const onChange = React.useCallback<NonNullable<typeof onCheckedChange>>(
+    (value) => {
+      if (!controlled) setOwn(value)
+      onCheckedChange?.(value)
+    },
+    [controlled, onCheckedChange, setOwn]
+  )
+  const handleChange = useIgnoreFormReset(ref, onChange)
 
   return (
     /*
@@ -75,6 +108,13 @@ function Checkbox({
     <span className="relative inline-flex shrink-0">
       <CheckboxPrimitive.Root
         ref={ref}
+        checked={controlled ? checked : own}
+        // Not a default in the usual sense: Radix hands it to the hidden input
+        // it posts through, and the browser's own reset puts that input back
+        // to it. Left alone it is the value at mount, so after a save the box
+        // showed ticked and the form posted it unticked — and the next save
+        // stored that. Given what is shown, a reset changes neither.
+        defaultChecked={controlled ? checked : own}
         onCheckedChange={handleChange}
         data-slot="checkbox"
         className={cn(

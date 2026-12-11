@@ -13,9 +13,9 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [
     "lvh.me",
     "**.lvh.me",
-    "192.168.1.72",
-    "192.168.1.72.nip.io",
-    "*.192.168.1.72.nip.io",
+    "192.168.1.69",
+    "192.168.1.69.nip.io",
+    "*.192.168.1.69.nip.io",
   ],
   experimental: {
     serverActions: {

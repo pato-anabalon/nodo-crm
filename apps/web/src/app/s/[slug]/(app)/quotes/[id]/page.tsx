@@ -48,6 +48,7 @@ import {
   resendQuoteAction,
   revokeShareAction,
   sendFollowUpAction,
+  sendReviewRequestAction,
   sendQuoteAction,
   updateQuoteAction,
   prepareQuoteAttachmentUploadAction,
@@ -56,6 +57,9 @@ import {
 import { ShareCard } from "@/modules/quotes/share-card";
 import { FollowUpCard } from "@/modules/quotes/follow-up-card";
 import { nextFollowUp } from "@/modules/quotes/follow-up";
+import { ReviewRequestCard } from "@/modules/quotes/review-request-card";
+import { reviewRequestState } from "@/modules/quotes/review-request";
+import { leaveLinks } from "@/modules/settings/review-platforms";
 import { QuoteTabs } from "@/modules/quotes/quote-tabs";
 import { joinNames } from "@/modules/quotes/recipients";
 import { quoteRanOut } from "@/modules/portal/share";
@@ -211,7 +215,27 @@ export default async function QuoteDetailPage({
   const firstFollowUp = quote.emailsSent.find(
     (email) => email.kind === EmailTemplateKind.FIRST_FOLLOW_UP,
   );
+  // Read only for an accepted quote, which is the only one that offers it.
+  const reviewRequest =
+    can(ctx, "quotes.send") && quote.status === QuoteStatus.ACCEPTED
+      ? reviewRequestState(
+          quote,
+          leaveLinks(
+            await ctx.db.reviewLink.findMany({
+              select: { source: true, label: true, readUrl: true, leaveUrl: true },
+            }),
+          ).length > 0,
+        )
+      : null;
   const locale = await getLocale();
+  const recipientNames =
+    joinNames(
+      quote.recipients.map((recipient) => recipient.name || recipient.email),
+      locale,
+    ) ||
+    quote.clientName ||
+    quote.clientEmail ||
+    "";
 
   // The conversation, under the quote's own content on the first tab. It is
   // fed by `QuoteLive`, which only exists once a link has gone out.
@@ -516,16 +540,23 @@ export default async function QuoteDetailPage({
                 ? formatDateTime(firstFollowUp.sentAt, ctx.company.formatLocale, ctx.company.timezone)
                 : null
             }
-            recipients={
-              joinNames(
-                quote.recipients.map((recipient) => recipient.name || recipient.email),
-                locale,
-              ) ||
-              quote.clientName ||
-              quote.clientEmail ||
-              ""
-            }
+            recipients={recipientNames}
             onSend={sendFollowUpAction.bind(null, quote.id, followUp)}
+          />
+        ) : null}
+
+        {reviewRequest ? (
+          <ReviewRequestCard
+            state={
+              reviewRequest.kind === "sent"
+                ? {
+                    kind: "sent",
+                    sentOn: formatDateTime(reviewRequest.sentAt, ctx.company.formatLocale, ctx.company.timezone),
+                  }
+                : reviewRequest
+            }
+            recipients={recipientNames}
+            onSend={sendReviewRequestAction.bind(null, quote.id)}
           />
         ) : null}
 

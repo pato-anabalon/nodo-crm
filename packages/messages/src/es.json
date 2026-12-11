@@ -1143,6 +1143,26 @@
         "failed": "No se pudo enviar el correo. Intenta de nuevo en un momento."
       }
     },
+    "reviewRequest": {
+      "title": "Pedir una reseña",
+      "status": "Solicitud de reseña",
+      "notSent": "Sin enviar",
+      "sentOn": "Enviada {date}",
+      "send": "Enviar solicitud de reseña",
+      "hint": "Le llega a todos los de la cotización, con los enlaces de reseñas, con el texto de Settings → Emails. Enviada a mano, no vuelve a salir sola.",
+      "confirmTitle": "¿Pedir una reseña?",
+      "confirmBody": "{recipients} la recibirá por correo ahora.",
+      "confirm": "Enviar",
+      "sent": "Solicitud de reseña enviada.",
+      "noLinks": "Todavía no hay dónde dejar una reseña, así que no se puede enviar.",
+      "addLinks": "Agregar enlaces de reseñas",
+      "errors": {
+        "notAccepted": "Solo una cotización aceptada puede pedir una reseña.",
+        "alreadySent": "La solicitud de reseña ya se envió.",
+        "noLinks": "Todavía no hay dónde dejar una reseña. Agrega primero un enlace de reseñas.",
+        "failed": "No se pudo enviar el correo. Intenta de nuevo en un momento."
+      }
+    },
     "attachments": {
       "title": "Archivos adjuntos",
       "subtitle": "Planos, fichas técnicas o fotos que viajan con la cotización.",

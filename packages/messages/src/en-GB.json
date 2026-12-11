@@ -1143,6 +1143,26 @@
         "failed": "The email couldn't be sent. Try again in a moment."
       }
     },
+    "reviewRequest": {
+      "title": "Ask for a review",
+      "status": "Review request",
+      "notSent": "Not sent yet",
+      "sentOn": "Sent {date}",
+      "send": "Send review request",
+      "hint": "It goes to everybody on the quote, with the review links, in the words set in Settings → Emails. Sent by hand, it won't go out again on its own.",
+      "confirmTitle": "Ask for a review?",
+      "confirmBody": "{recipients} will get it by email now.",
+      "confirm": "Send",
+      "sent": "Review request sent.",
+      "noLinks": "There is nowhere to leave a review yet, so it can't be sent.",
+      "addLinks": "Add review links",
+      "errors": {
+        "notAccepted": "Only an accepted quote can ask for a review.",
+        "alreadySent": "The review request has already been sent.",
+        "noLinks": "There is nowhere to leave a review yet. Add a review link first.",
+        "failed": "The email couldn't be sent. Try again in a moment."
+      }
+    },
     "attachments": {
       "title": "Attachments",
       "subtitle": "Drawings, spec sheets or photos that travel with the quote.",

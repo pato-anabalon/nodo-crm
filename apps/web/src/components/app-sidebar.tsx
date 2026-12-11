@@ -1,6 +1,6 @@
 "use client";
 
-import Link, { useLinkStatus } from "next/link";
+import { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { CompanyLogo } from "@/components/company-logo";
 import { isNavItemActive, type NavItem } from "@/lib/navigation";
+import { IntentLink } from "@/components/intent-link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -89,7 +90,7 @@ function SidebarLinks({
         const active = isNavItemActive(item, pathname);
 
         return (
-          <Link
+          <IntentLink
             key={item.href}
             href={item.href}
             onClick={onNavigate}
@@ -104,7 +105,7 @@ function SidebarLinks({
             <Icon className="size-4 shrink-0" />
             {t(item.labelKey)}
             <NavLinkPending />
-          </Link>
+          </IntentLink>
         );
       })}
     </nav>

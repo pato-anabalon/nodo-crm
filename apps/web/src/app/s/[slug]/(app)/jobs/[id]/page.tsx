@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { IntentLink } from "@/components/intent-link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, ClipboardList, Lock, FileText, Flag, FolderOpen, ListChecks, MapPin, MessageCircle, MessagesSquare, Paperclip } from "lucide-react";
 import { getTranslations } from "next-intl/server";
@@ -143,9 +143,9 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <Button asChild variant="ghost" size="icon" className="shrink-0">
-            <Link href="/jobs" aria-label={t("backToJobs")}>
+            <IntentLink href="/jobs" aria-label={t("backToJobs")}>
               <ArrowLeft className="size-4" />
-            </Link>
+            </IntentLink>
           </Button>
           <div className="min-w-0 space-y-2">
             <h1 className="text-2xl font-semibold tracking-tight">{job.name}</h1>
@@ -177,10 +177,10 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                   the figures on it stay behind `quotes.read.amounts` as ever. */}
               {job.quote && reference && can(ctx, "quotes.read") ? (
                 <span className="inline-flex items-center gap-1">
-                  <Link href={`/quotes/${job.quote.id}`} className="inline-flex items-center gap-1 hover:underline">
+                  <IntentLink href={`/quotes/${job.quote.id}`} className="inline-flex items-center gap-1 hover:underline">
                     <FileText className="size-4" />
                     {t("fromQuote", { reference })}
-                  </Link>
+                  </IntentLink>
                   {can(ctx, "jobs.update") ? (
                     <UnlinkQuoteButton
                       reference={reference}
@@ -299,7 +299,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
 
       {/* With nothing quoted it still shows to whoever may write the first line. */}
       {canScope && (scope.length > 0 || can(ctx, "scope.update")) ? (
-        <Link
+        <IntentLink
           href={`/jobs/${jobId}/scope`}
           className="group flex flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/40"
         >
@@ -317,7 +317,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             ))}
             {scope.length > 4 ? <li className="text-muted-foreground">…</li> : null}
           </ul>
-        </Link>
+        </IntentLink>
       ) : null}
 
       {board || todos || schedule || chat || files || confidential ? (
@@ -333,7 +333,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
             />
           ) : null}
           {todos ? (
-            <Link
+            <IntentLink
               href={`/jobs/${jobId}/todos`}
               className="group flex flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/40"
             >
@@ -371,10 +371,10 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               ) : (
                 <span className="text-sm italic text-muted-foreground">{t("todos.cardEmpty")}</span>
               )}
-            </Link>
+            </IntentLink>
           ) : null}
           {schedule ? (
-            <Link
+            <IntentLink
               href={`/jobs/${jobId}/schedule`}
               className="group flex flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/40"
             >
@@ -403,10 +403,10 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               ) : (
                 <span className="text-sm italic text-muted-foreground">{t("schedule.cardEmpty")}</span>
               )}
-            </Link>
+            </IntentLink>
           ) : null}
           {chat ? (
-            <Link
+            <IntentLink
               href={`/jobs/${jobId}/chat`}
               className="group flex flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/40"
             >
@@ -441,10 +441,10 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               ) : (
                 <span className="text-sm italic text-muted-foreground">{t("chat.cardEmpty")}</span>
               )}
-            </Link>
+            </IntentLink>
           ) : null}
           {files ? (
-            <Link
+            <IntentLink
               href={`/jobs/${jobId}/files`}
               className="group flex flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/40"
             >
@@ -489,7 +489,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
               ) : (
                 <span className="text-sm italic text-muted-foreground">{t("files.cardEmpty")}</span>
               )}
-            </Link>
+            </IntentLink>
           ) : null}
           {confidential ? (
             <BoardCard
@@ -529,20 +529,20 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                       <div className="min-w-0 space-y-2 pt-0.5">
                         <p className="font-medium">
                           {hrefOf(row) ? (
-                            <Link href={hrefOf(row)!} className="hover:underline">
+                            <IntentLink href={hrefOf(row)!} className="hover:underline">
                               {describe(row)}
-                            </Link>
+                            </IntentLink>
                           ) : (
                             describe(row)
                           )}
                         </p>
                         {photosOf(row).length > 0 ? (
-                          <Link href={`/jobs/${jobId}/files`} className="flex flex-wrap gap-1.5">
+                          <IntentLink href={`/jobs/${jobId}/files`} className="flex flex-wrap gap-1.5">
                             {photosOf(row).map((src) => (
                               // eslint-disable-next-line @next/next/no-img-element -- a small copy made at upload.
                               <img key={src} src={src} alt="" loading="lazy" className="size-16 rounded object-cover" />
                             ))}
-                          </Link>
+                          </IntentLink>
                         ) : null}
                       </div>
                     </li>
@@ -574,7 +574,7 @@ function BoardCard({
   t: Awaited<ReturnType<typeof getTranslations<"jobs">>>;
 }) {
   return (
-    <Link
+    <IntentLink
       href={href}
       className="group flex flex-col gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-accent/40"
     >
@@ -604,6 +604,6 @@ function BoardCard({
       ) : (
         <span className="text-sm italic text-muted-foreground">{empty}</span>
       )}
-    </Link>
+    </IntentLink>
   );
 }

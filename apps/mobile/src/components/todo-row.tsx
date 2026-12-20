@@ -1,16 +1,18 @@
 import { Link } from "expo-router";
 import { FileText, MessageSquare, Paperclip } from "lucide-react-native";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "@/components/text";
 import { useTranslations } from "use-intl";
 import { useColor } from "@/lib/brand";
 import { formatDay } from "@/lib/format";
 import type { TodoRow as Row } from "@/lib/types";
 import { AvatarStack } from "./avatars";
+import { Badge } from "./badge";
 import { TodoCheck } from "./check";
 
 /**
  * One to-do in its list: the box to tick, the title that opens it, and what
- * hangs off it — when it's due (in the destructive colour, and said, once
+ * hangs off it — when it's due (in the danger colour, with a badge once
  * it's late), who has it, notes, files, comments.
  */
 export function TodoRow({
@@ -45,11 +47,9 @@ export function TodoRow({
           {when || todo.assignees.length || todo.hasNotes || todo.files || todo.comments ? (
             <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
               {when ? (
-                <Text className={`text-footnote ${todo.overdue ? "font-semibold text-destructive" : "text-muted-foreground"}`}>
-                  {when}
-                  {todo.overdue ? ` · ${t("overdue")}` : ""}
-                </Text>
+                <Text className={`text-footnote ${todo.overdue ? "font-medium text-danger" : "text-muted-foreground"}`}>{when}</Text>
               ) : null}
+              {todo.overdue ? <Badge tone="danger">{t("overdue")}</Badge> : null}
               <AvatarStack people={todo.assignees} size={20} />
               {todo.hasNotes ? <FileText size={14} color={meta} accessibilityLabel={t("hasNotes")} /> : null}
               {todo.files ? <Count icon={<Paperclip size={14} color={meta} />} count={todo.files} /> : null}

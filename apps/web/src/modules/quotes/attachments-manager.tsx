@@ -327,7 +327,7 @@ export function AttachmentsManager({
   return (
     <Card>
       <CardHeader className="gap-1">
-        <CardTitle className="text-base">{t("title")}</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
       </CardHeader>
 

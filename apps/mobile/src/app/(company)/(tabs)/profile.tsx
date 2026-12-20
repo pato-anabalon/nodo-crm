@@ -1,12 +1,18 @@
 import Constants from "expo-constants";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Link } from "expo-router";
+import { Bell, ChevronRight } from "lucide-react-native";
+import { Pressable, ScrollView, View } from "react-native";
+import { Text } from "@/components/text";
 import { useTranslations } from "use-intl";
 import { Button } from "@/components/button";
 import { CompanyMark } from "@/components/company-mark";
 import { Screen } from "@/components/screen";
+import { Segmented } from "@/components/segmented";
 import { useAppearance } from "@/lib/appearance";
 import { useMe } from "@/lib/queries";
 import { useSession } from "@/lib/session";
+import { useColor } from "@/lib/brand";
+import { brandWash, cardShadow } from "@/lib/surface";
 
 /** Who is signed in, where, and the two ways out: another company, or signing out of this phone. */
 export default function Profile() {
@@ -23,7 +29,7 @@ export default function Profile() {
         </Text>
 
         {me ? (
-          <View className="gap-stack-loose rounded-xl border border-border bg-card p-card-pad">
+          <View className="gap-stack-loose rounded-xl border border-muted bg-card p-card-pad" style={cardShadow}>
             <View className="gap-0.5">
               <Text className="text-headline text-card-foreground">{me.user.name ?? me.user.email}</Text>
               {me.user.name ? <Text className="text-callout text-muted-foreground">{me.user.email}</Text> : null}
@@ -32,12 +38,14 @@ export default function Profile() {
             <View className="flex-row items-center gap-3">
               <CompanyMark company={me.company} />
               <View className="flex-1 gap-0.5">
-                <Text className="text-label uppercase text-muted-foreground">{t("profile.company")}</Text>
+                <Text className="text-label text-muted-foreground">{t("profile.company")}</Text>
                 <Text className="text-callout text-card-foreground">{me.company.name}</Text>
               </View>
             </View>
           </View>
         ) : null}
+
+        <NotificationsRow />
 
         <AppearancePicker />
 
@@ -54,6 +62,33 @@ export default function Profile() {
   );
 }
 
+/** The way to which notices reach this phone — and the email and the bell, which the same switches govern. */
+function NotificationsRow() {
+  const t = useTranslations("mobile.notificationPrefs");
+  const icon = useColor("brand-ink");
+  const chevron = useColor("muted-foreground");
+  const chip = brandWash(useColor("primary"))?.backgroundColor;
+
+  return (
+    <Link href="/notification-settings" asChild>
+      <Pressable
+        accessibilityRole="button"
+        className="min-h-16 flex-row items-center gap-3 rounded-xl border border-muted bg-card px-card-pad py-3 active:bg-muted"
+        style={cardShadow}
+      >
+        <View className="size-10 items-center justify-center rounded-lg bg-muted" style={chip ? { backgroundColor: chip } : undefined}>
+          <Bell size={20} color={icon} />
+        </View>
+        <View className="flex-1 gap-0.5">
+          <Text className="text-headline text-card-foreground">{t("row")}</Text>
+          <Text className="text-footnote text-muted-foreground">{t("rowHint")}</Text>
+        </View>
+        <ChevronRight size={20} color={chevron} />
+      </Pressable>
+    </Link>
+  );
+}
+
 /** Three segments: the phone's own setting, or always light, or always dark. */
 function AppearancePicker() {
   const t = useTranslations("mobile.profile.appearance");
@@ -61,23 +96,13 @@ function AppearancePicker() {
 
   return (
     <View className="gap-stack">
-      <Text className="text-label uppercase text-muted-foreground">{t("title")}</Text>
-      <View accessibilityRole="radiogroup" className="flex-row gap-1 rounded-xl border border-border bg-card p-1">
-        {choices.map((option) => {
-          const on = option === choice;
-          return (
-            <Pressable
-              key={option}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
-              onPress={() => choose(option)}
-              className={`min-h-11 flex-1 items-center justify-center rounded-lg ${on ? "bg-muted" : "active:bg-muted"}`}
-            >
-              <Text className={`text-callout ${on ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{t(option)}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <Text className="text-label text-muted-foreground">{t("title")}</Text>
+      <Segmented
+        role="radio"
+        value={choice}
+        onChange={choose}
+        options={choices.map((option) => ({ value: option, label: t(option) }))}
+      />
     </View>
   );
 }

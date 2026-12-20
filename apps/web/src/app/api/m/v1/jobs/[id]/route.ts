@@ -1,9 +1,10 @@
 import { formatQuoteNumber } from "@/lib/format";
-import { getJob } from "@/modules/jobs/service";
-import { dayKey } from "@/modules/jobs/schemas";
+import { getJob, updateJob } from "@/modules/jobs/service";
+import { dayKey, jobFormSchema } from "@/modules/jobs/schemas";
 import { found, jobIn } from "@/modules/mobile/jobs/guard";
+import { jobUpdateSchema } from "@/modules/mobile/jobs/schemas";
 import { permissionList } from "@/modules/mobile/jobs/views";
-import { mobileRoute } from "@/modules/mobile/route";
+import { mobileRoute, validate } from "@/modules/mobile/route";
 
 /**
  * One job, and what this person may do on it. `permissions` is the context the
@@ -35,5 +36,27 @@ export const GET = mobileRoute({
       },
       permissions: permissionList(ctx.permissions),
     };
+  },
+});
+
+/**
+ * The job's own fields — name, description, address, colour — behind
+ * `jobs.update`, through the web's `jobFormSchema` and `updateJob`, which reads
+ * the site from a changed address. What isn't sent keeps its value.
+ */
+export const PATCH = mobileRoute({
+  permission: "jobs.update",
+  body: jobUpdateSchema,
+  handler: async ({ ctx: base, params, body }) => {
+    const { ctx, job: access } = await jobIn(base, String(params.id), "jobs.update");
+    const job = found(await getJob(ctx, access.id));
+    const values = validate(jobFormSchema, {
+      name: body.name ?? job.name,
+      description: body.description === undefined ? (job.description ?? "") : (body.description ?? ""),
+      address: body.address === undefined ? (job.address ?? "") : (body.address ?? ""),
+      color: body.color === undefined ? job.color : body.color,
+    });
+    await updateJob(ctx, job.id, values);
+    return { id: job.id };
   },
 });

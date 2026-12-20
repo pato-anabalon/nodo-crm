@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { useTranslations } from "use-intl";
-import { Failed, Loading } from "@/components/screen";
+import { FormSkeleton } from "@/components/skeleton";
+import { Failed } from "@/components/screen";
 import { TodoForm } from "@/components/todo-form";
 import { useErrorText } from "@/lib/errors";
 import { canAttach, useJob, useTodo } from "@/lib/queries";
@@ -13,7 +14,7 @@ export default function EditTodo() {
   const todo = useTodo(id);
   const job = useJob(todo.data?.todo.jobId ?? "");
 
-  if (todo.isPending || job.isPending) return <Loading />;
+  if (todo.isPending || (todo.data && job.isPending)) return <FormSkeleton fields={5} />;
   if (!todo.data || !job.data) {
     const error = todo.error ?? job.error;
     return <Failed text={errorText(error)} retry={() => void Promise.all([todo.refetch(), job.refetch()])} retryLabel={t("mobile.retry")} />;

@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { QueryCache, QueryClient, MutationCache } from "@tanstack/react-query";
 import { ApiError } from "./api";
+import { haptic } from "./haptics";
 
 /**
  * One client for the app's lifetime. What it fetched is kept on the phone, so
@@ -23,7 +24,16 @@ const expired = (error: unknown) => {
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({ onError: expired }),
-  mutationCache: new MutationCache({ onError: expired }),
+  // A write that went through says so in the hand if it asked to; any refusal always does.
+  mutationCache: new MutationCache({
+    onSuccess: (_data, _variables, _context, mutation) => {
+      if (mutation.meta?.haptic) haptic(mutation.meta.haptic);
+    },
+    onError: (error, _variables, _context, mutation) => {
+      expired(error);
+      if (!mutation.meta?.quiet && !(error instanceof ApiError && error.status === 401)) haptic("error");
+    },
+  }),
   defaultOptions: {
     queries: {
       // A day: what's on the phone is worth showing while the fresh copy comes.

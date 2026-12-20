@@ -1,4 +1,5 @@
 import { COLORS, type ColorToken } from "./colors";
+import { boxShadow, SHADOWS, TINTED_SHADOW } from "./shadow";
 import { RADII, WEB_RADII } from "./shape";
 import { TYPE_SCALE, type TypeRole } from "./typography";
 
@@ -15,7 +16,11 @@ export function tokensCss(): string {
   const dark = colors.flatMap(([name, token]) => (token.dark ? [`--${name}: ${token.dark};`] : []));
 
   const theme = [
+    // next/font names the family's variable in the root layout.
+    "--font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;",
     ...WEB_RADII.map((name) => `--radius-${name}: ${rem(RADII[name])};`),
+    ...Object.entries(SHADOWS).map(([name, shadow]) => `--shadow-${name}: ${boxShadow(shadow)};`),
+    `--shadow-primary: ${boxShadow(TINTED_SHADOW, "var(--primary)")};`,
     // The small step that predates the scale; the codemod renames it `label`.
     "--text-2xs: 0.6875rem;",
     "--text-2xs--line-height: 0.875rem;",

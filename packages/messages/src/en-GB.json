@@ -26,7 +26,8 @@
       "label": "Card layout",
       "balanced": "Balanced",
       "compact": "Compact"
-    }
+    },
+    "breadcrumbs": "Breadcrumb"
   },
   "nav": {
     "dashboard": "Overview",
@@ -40,7 +41,12 @@
     "openMenu": "Open menu",
     "jobs": "Jobs",
     "lineup": "Lineup",
-    "timesheets": "Timesheets"
+    "timesheets": "Timesheets",
+    "sections": {
+      "sales": "Sales",
+      "work": "Work",
+      "company": "Company"
+    }
   },
   "theme": {
     "toDark": "Switch to dark",
@@ -517,7 +523,6 @@
     "noAccess": "Your profile doesn't have access to leads.",
     "searchPlaceholder": "Search by title, company or contact…",
     "empty": "No leads match that filter.",
-    "backToLeads": "Back to leads",
     "loading": {
       "title": "Preparing your lead",
       "subtitle": "Setting up your lead data…"
@@ -1143,6 +1148,26 @@
         "failed": "The email couldn't be sent. Try again in a moment."
       }
     },
+    "reviewRequest": {
+      "title": "Ask for a review",
+      "status": "Review request",
+      "notSent": "Not sent yet",
+      "sentOn": "Sent {date}",
+      "send": "Send review request",
+      "hint": "It goes to everybody on the quote, with the review links, in the words set in Settings → Emails. Sent by hand, it won't go out again on its own.",
+      "confirmTitle": "Ask for a review?",
+      "confirmBody": "{recipients} will get it by email now.",
+      "confirm": "Send",
+      "sent": "Review request sent.",
+      "noLinks": "There is nowhere to leave a review yet, so it can't be sent.",
+      "addLinks": "Add review links",
+      "errors": {
+        "notAccepted": "Only an accepted quote can ask for a review.",
+        "alreadySent": "The review request has already been sent.",
+        "noLinks": "There is nowhere to leave a review yet. Add a review link first.",
+        "failed": "The email couldn't be sent. Try again in a moment."
+      }
+    },
     "attachments": {
       "title": "Attachments",
       "subtitle": "Drawings, spec sheets or photos that travel with the quote.",
@@ -1238,6 +1263,7 @@
     "deleted": "Task deleted",
     "complete": "Done",
     "reopen": "Reopen",
+    "delete": "Delete “{title}”",
     "openList": "To do",
     "doneList": "Finished",
     "none": "Nothing to do.",
@@ -1694,8 +1720,7 @@
       "postCategories": "{count, plural, =0 {No categories} one {# category} other {# categories}}",
       "timeclock": "Rest breaks {rest} min · meal {meal} min unpaid",
       "timeclockMealPaid": "Rest breaks {rest} min · meal break paid"
-    },
-    "back": "Back to {section}"
+    }
   },
   "account": {
     "title": "My profile",
@@ -2587,7 +2612,6 @@
     "noAccess": "You don't have access to jobs.",
     "new": "New job",
     "newSubtitle": "A job with no quote behind it — an office, paperwork, anything the team works on.",
-    "backToJobs": "Back to Jobs",
     "loading": {
       "title": "Preparing your job",
       "subtitle": "Setting up your job data…"
@@ -2741,7 +2765,6 @@
       "copy": "Copy",
       "copyAll": "Copy all",
       "copied": "Copied",
-      "backToJob": "Back to {name}",
       "introEditable": "What was quoted for this job, as it stands now. It carries no prices. Change a line when something different is agreed on site — every change is kept below, with who made it and what it said before.",
       "emptyEditable": "This job has no scope of work yet. It's copied from the quote when one is linked, or add the first line below.",
       "cardEmpty": "Nothing yet — add the first line.",
@@ -2765,7 +2788,6 @@
     },
     "files": {
       "title": "Docs & Files",
-      "backToJob": "Back to {name}",
       "breadcrumb": "Folders",
       "count": "{count, plural, =0 {Nothing yet} one {# file} other {# files}}",
       "cardEmpty": "Plans, photos and documents for this job.",
@@ -2835,9 +2857,6 @@
     },
     "board": {
       "title": "Message Board",
-      "backToJob": "Back to {name}",
-      "backToBoard": "Back to the Message Board",
-      "backToPost": "Back to the post",
       "newPost": "New message",
       "yourDrafts": "{count, plural, one {Your draft} other {Your # drafts}}",
       "draftSaved": "saved {when}",
@@ -2904,7 +2923,6 @@
       "commentCount": "{count, plural, one {# comment} other {# comments}}",
       "confidential": {
         "title": "Confidential",
-        "backToBoard": "Back to Confidential",
         "empty": "Nothing confidential has been posted on this job yet.",
         "emptyCanPost": "Nothing posted yet. This is the place for the contract, the invoicing summary or anything else the crew shouldn’t see.",
         "cardEmpty": "Nothing confidential yet.",
@@ -2913,10 +2931,6 @@
     },
     "todos": {
       "title": "To-dos",
-      "backToJob": "Back to {name}",
-      "backToTodos": "Back to the to-dos",
-      "backToList": "Back to {name}",
-      "backToTodo": "Back to the to-do",
       "openCount": "{count, plural, =0 {Nothing left to do} one {# to-do left} other {# to-dos left}}",
       "empty": "No to-do lists on this job yet.",
       "emptyCanCreate": "No to-do lists yet. A list is a stage of the work — “Prep”, “First coat”, “Snag list” — with the steps that make it up.",
@@ -2978,9 +2992,6 @@
       "title": "Schedule",
       "upcomingCount": "{count, plural, =0 {Nothing coming up} one {# coming up} other {# coming up}}",
       "cardEmpty": "Nothing scheduled.",
-      "backToJob": "Back to {name}",
-      "backToSchedule": "Back to the schedule",
-      "backToEvent": "Back to the event",
       "newEvent": "New event",
       "addEvent": "Add this event",
       "saveEvent": "Save changes",
@@ -3027,7 +3038,6 @@
       "title": "Chat",
       "count": "{count, plural, =0 {No messages} one {# message} other {# messages}}",
       "cardEmpty": "Nobody has said anything yet.",
-      "backToJob": "Back to {name}",
       "empty": "No messages yet. Say hello to the people on this job.",
       "placeholder": "Write a message… Type @ to mention somebody.",
       "message": "Message",
@@ -3126,9 +3136,9 @@
   },
   "mobile": {
     "code": {
-      "subject": "{code} is your Nodo sign-in code",
+      "subject": "{code} is your Nodo CRM sign-in code",
       "heading": "Your sign-in code",
-      "line1": "Enter {code} in the Nodo app to finish signing in.",
+      "line1": "Enter {code} in the Nodo CRM app to finish signing in.",
       "line2": "It expires in {minutes} minutes. If you didn't try to sign in, somebody knows your password: tell your company's administrator."
     },
     "signIn": {
@@ -3188,7 +3198,7 @@
       "invalid_code": "That code isn't right.",
       "code_not_sent": "The code couldn't be sent. Try again in a moment.",
       "unauthenticated": "Your session ended. Sign in again.",
-      "network": "No connection to Nodo. Check your signal and try again.",
+      "network": "No connection to Nodo CRM. Check your signal and try again.",
       "generic": "Something went wrong. Try again in a moment.",
       "job_closed": "This job is finished, so it can't be changed.",
       "not_found": "This isn't here any more. It may have been deleted.",
@@ -3198,7 +3208,8 @@
       "file_type": "This kind of file can't be uploaded.",
       "file_too_large": "This file is too large.",
       "file_heic": "This photo's format can't be uploaded. Try taking it again.",
-      "upload_failed": "The upload didn't finish. Try again."
+      "upload_failed": "The upload didn't finish. Try again.",
+      "order_stale": "The list changed while you were moving things. Reload and try again."
     },
     "retry": "Try again",
     "job": {
@@ -3217,7 +3228,7 @@
       "cancel": "Cancel",
       "remove": "Remove",
       "retry": "Try again",
-      "cameraDenied": "Nodo can't use the camera. Allow it in Settings.",
+      "cameraDenied": "Nodo CRM can't use the camera. Allow it in Settings.",
       "openSettings": "Open Settings"
     },
     "todoFiles": {
@@ -3247,7 +3258,7 @@
       "kilometres": "{km} km",
       "consent": {
         "title": "Before you clock in",
-        "what": "Nodo records where your phone is when you clock in and out, and every few minutes while you're on shift.",
+        "what": "Nodo CRM records where your phone is when you clock in and out, and every few minutes while you're on shift.",
         "when": "Only between clocking in and clocking out. Nothing is recorded while you're off the clock.",
         "who": "Your company sees it with your hours, to check the time and the place.",
         "keep": "Positions during a shift are kept for {days} days; your clock-in and clock-out times stay with your hours.",
@@ -3255,8 +3266,8 @@
       },
       "permission": {
         "title": "Location is needed to clock in",
-        "why": "Nodo checks that you're at the job when you clock in.",
-        "denied": "Location is turned off for Nodo. Turn it on in the phone's settings to clock in.",
+        "why": "Nodo CRM checks that you're at the job when you clock in.",
+        "denied": "Location is turned off for Nodo CRM. Turn it on in the phone's settings to clock in.",
         "allow": "Allow location",
         "openSettings": "Open settings"
       },
@@ -3319,8 +3330,8 @@
       },
       "background": {
         "title": "Allow location all the time",
-        "why": "So Nodo can tell when you leave the job and record your route with the phone in your pocket. Only between clocking in and clocking out.",
-        "denied": "Location all the time is off for Nodo. Without it Nodo can't tell when you leave the job. Turn it on in the phone's settings.",
+        "why": "So Nodo CRM can tell when you leave the job and record your route with the phone in your pocket. Only between clocking in and clocking out.",
+        "denied": "Location all the time is off for Nodo CRM. Without it Nodo CRM can't tell when you leave the job. Turn it on in the phone's settings.",
         "allow": "Allow",
         "openSettings": "Open settings"
       },
@@ -3330,10 +3341,68 @@
         "leftCountdown": "If you're not back by {time}, your shift ends at the time you left. Going to another job, or on an errand?",
         "leftBody": "Going to another job, or on an errand?",
         "switchTitle": "Start on {job}?",
-        "switchBody": "You've been at {job} for {minutes, plural, one {a minute} other {# minutes}}. Open Nodo to start your shift there.",
+        "switchBody": "You've been at {job} for {minutes, plural, one {a minute} other {# minutes}}. Open Nodo CRM to start your shift there.",
         "switchAction": "Start here",
-        "trackingTitle": "Nodo is recording your shift",
+        "trackingTitle": "Nodo CRM is recording your shift",
         "trackingBody": "Your location is recorded until you clock out."
+      }
+    },
+    "todos": {
+      "more": "More options",
+      "reorderLists": "Reorder lists",
+      "reorderTodos": "Reorder to-dos",
+      "reorderHint": "Hold a handle and drag it up or down. The new order is saved when you let go.",
+      "nothingToReorder": "There’s nothing to reorder yet.",
+      "openList": "Open the list “{name}”",
+      "descriptionFormatted": "This description was formatted on the web. Editing it here keeps the words and drops the formatting.",
+      "createList": "Create list",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "noTodos": "No to-dos on this list yet."
+    },
+    "comments": {
+      "options": "Options for this comment",
+      "editing": "Editing a comment",
+      "cancelEdit": "Cancel",
+      "formatted": "This comment was formatted on the web. Saving it here keeps the words and drops the formatting."
+    },
+    "files": {
+      "create": "Create",
+      "options": "Options for {name}"
+    },
+    "pickers": {
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "setTime": "Done",
+      "pickTime": "Pick a time"
+    },
+    "board": {
+      "webOnly": "This message has a table or aligned text from the web, so its text is edited there. The title, category and files can be changed here.",
+      "bodyEmpty": "Write the message before posting it."
+    },
+    "uploads": {
+      "progress": "{done} of {total} uploaded",
+      "allDone": "{total, plural, one {# file uploaded} other {# files uploaded}}",
+      "filing": "Saving to Docs…",
+      "failedCount": "{count, plural, one {# file didn’t upload} other {# files didn’t upload}}",
+      "preparing": "Preparing…",
+      "uploading": "Uploading · {percent}%",
+      "done": "Uploaded",
+      "failed": "Didn’t upload",
+      "photo": "Photo {n}",
+      "video": "Video {n}",
+      "document": "Document {n}",
+      "retry": "Try {name} again",
+      "remove": "Remove {name}"
+    },
+    "notificationPrefs": {
+      "row": "Notifications",
+      "rowHint": "What reaches you by email, in the bell and on this phone",
+      "subtitle": "Which notices you get from {company}: one switch covers the email, the bell and this phone. It’s your choice, not the company’s.",
+      "groups": {
+        "jobs": "Jobs",
+        "clock": "Clock",
+        "sales": "Sales"
       }
     }
   },

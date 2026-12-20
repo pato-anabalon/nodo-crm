@@ -1,8 +1,11 @@
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { Download, Plus } from "lucide-react";
+import { Pagination } from "@/components/ui/pagination";
+import { LinkTabs } from "@/components/ui/link-tabs";
 import { getTranslations } from "next-intl/server";
 import { can, requireCompanyContext } from "@/lib/auth/session";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import {
@@ -15,7 +18,7 @@ import { QuoteRowActions } from "@/modules/quotes/row-actions";
 import { QuoteCards } from "@/modules/quotes/quote-cards";
 import { elapsedLabel } from "@/lib/elapsed-label";
 import { isViewingNow } from "@/modules/portal/share";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import {
   Table,
   TableBody,
@@ -32,7 +35,6 @@ import {
   QUOTE_STATUSES,
   isQuoteSection,
   QUOTE_STATUS_SOFT_CLASS,
-  QUOTE_STATUS_TEXT_CLASS,
 } from "@/modules/quotes/constants";
 import { formatMoney, formatQuoteNumber, truncate } from "@/lib/format";
 import { HiddenAmount } from "@/modules/quotes/hidden-amount";
@@ -97,7 +99,7 @@ export default async function QuotesPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-title-2">
             {t("title")}
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -126,38 +128,19 @@ export default async function QuotesPage({
         </div>
       </div>
 
-      <nav className="flex flex-wrap gap-1 border-b">
-        {QUOTE_SECTIONS.map((section) => {
-          const active = filters.section === section;
-          return (
-            <Link
-              key={section}
-              href={
-                section === "all" ? "/quotes" : `/quotes?section=${section}`
-              }
-              aria-current={active ? "page" : undefined}
-              className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors ${
-                active
-                  ? "border-primary text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t(`sections.${section}`)}
-            </Link>
-          );
-        })}
-      </nav>
+      <LinkTabs
+        tabs={QUOTE_SECTIONS.map((section) => ({
+          href: section === "all" ? "/quotes" : `/quotes?section=${section}`,
+          label: t(`sections.${section}`),
+          active: filters.section === section,
+        }))}
+      />
 
       <form className="flex flex-wrap gap-2">
         {filters.section !== "all" ? (
           <input type="hidden" name="section" value={filters.section} />
         ) : null}
-        <Input
-          name="q"
-          defaultValue={filters.q ?? ""}
-          placeholder={t("searchPlaceholder")}
-          className="max-w-xs"
-        />
+        <SearchInput name="q" defaultValue={filters.q ?? ""} placeholder={t("searchPlaceholder")} />
         <NativeSelect
           name="status"
           defaultValue={filters.status ?? ""}
@@ -274,13 +257,13 @@ export default async function QuotesPage({
                     <TableCell primary>
                       <Link
                         href={`/quotes/${quote.id}`}
-                        className="font-medium hover:underline"
+                        className="font-semibold hover:underline"
                         // The whole title is still one hover away.
                         title={quote.title}
                       >
                         {truncate(quote.title, TITLE_MAX)}
                       </Link>
-                      <div className="mt-0.5 font-mono text-xs font-normal text-muted-foreground">
+                      <div className="mt-0.5 text-caption font-normal text-[var(--brand-ink)]">
                         {formatQuoteNumber(
                           ctx.company.quotePrefix,
                           quote.number,
@@ -308,11 +291,9 @@ export default async function QuotesPage({
                     </TableCell>
 
                     <TableCell label={t("columns.status")}>
-                      <div
-                        className={`font-medium ${QUOTE_STATUS_TEXT_CLASS[quote.status]}`}
-                      >
+                      <Badge variant="outline" className={QUOTE_STATUS_SOFT_CLASS[quote.status]}>
                         {t(`status.${quote.status}`)}
-                      </div>
+                      </Badge>
                       {jobCompleted(quote) ? (
                         <div className="mt-0.5 flex items-center gap-1 text-xs font-medium text-[var(--status-accepted-text)]">
                           <CheckCircle2 className="size-3.5" />
@@ -362,36 +343,24 @@ export default async function QuotesPage({
         </TableCard>
       </QuotePresenceProvider>
 
-      {pageCount > 1 ? (
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
-            {tCommon("pageOf", { page, total: pageCount })}
-          </span>
-          <div className="flex gap-2">
-            {page > 1 ? (
-              <Button asChild variant="outline" size="sm">
-                <Link href={pageHref(filters.section, page - 1)}>
-                  {tCommon("previous")}
-                </Link>
-              </Button>
-            ) : null}
-            {page < pageCount ? (
-              <Button asChild variant="outline" size="sm">
-                <Link href={pageHref(filters.section, page + 1)}>
-                  {tCommon("next")}
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        href={(n) => pageHref(filters, n)}
+        summary={tCommon("pageOf", { page, total: pageCount })}
+        previousLabel={tCommon("previous")}
+        nextLabel={tCommon("next")}
+      />
     </div>
   );
 }
 
-function pageHref(section: string, page: number): string {
+/** Keeps the search and the status: page two of a filtered list is still filtered. */
+function pageHref(filters: { section: string; q?: string; status?: string }, page: number): string {
   const params = new URLSearchParams();
-  if (section !== "all") params.set("section", section);
+  if (filters.section !== "all") params.set("section", filters.section);
+  if (filters.q) params.set("q", filters.q);
+  if (filters.status) params.set("status", filters.status);
   params.set("page", String(page));
   return `/quotes?${params.toString()}`;
 }

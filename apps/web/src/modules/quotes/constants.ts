@@ -37,35 +37,6 @@ export function canChangeLead(status: QuoteStatus): boolean {
 }
 
 /**
- * The badge colour for each status.
- *
- * Written out one by one rather than built from the status name: Tailwind reads
- * the source for class names, and a composed string would never be generated.
- */
-export const QUOTE_STATUS_CLASS: Record<QuoteStatus, string> = {
-  [QuoteStatus.DRAFT]: "border-transparent bg-[var(--status-draft)] text-[var(--status-draft-fg)]",
-  [QuoteStatus.SENT]: "border-transparent bg-[var(--status-sent)] text-[var(--status-sent-fg)]",
-  [QuoteStatus.ACCEPTED]: "border-transparent bg-[var(--status-accepted)] text-[var(--status-accepted-fg)]",
-  [QuoteStatus.REJECTED]: "border-transparent bg-[var(--status-declined)] text-[var(--status-declined-fg)]",
-  [QuoteStatus.EXPIRED]: "border-transparent bg-[var(--status-expired)] text-[var(--status-expired-fg)]",
-};
-
-/**
- * The same statuses written as text rather than filled behind it.
- *
- * For lists, where a row of pills at eight rows is noise. The colour still has
- * the word beside it — it *is* the word — so the condition that lets these
- * afford green and red still holds.
- */
-export const QUOTE_STATUS_TEXT_CLASS: Record<QuoteStatus, string> = {
-  [QuoteStatus.DRAFT]: "text-[var(--status-draft-text)]",
-  [QuoteStatus.SENT]: "text-[var(--status-sent-text)]",
-  [QuoteStatus.ACCEPTED]: "text-[var(--status-accepted-text)]",
-  [QuoteStatus.REJECTED]: "text-[var(--status-declined-text)]",
-  [QuoteStatus.EXPIRED]: "text-[var(--status-expired-text)]",
-};
-
-/**
  * A soft badge: the status's own colour as text, on a faint wash of itself.
  *
  * Built on the `--status-*-text` set, which was chosen to read against the

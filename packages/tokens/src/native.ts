@@ -50,7 +50,8 @@ export function textStyle(role: TypeRoleName) {
 /**
  * The Tailwind theme the app's NativeWind config extends: `bg-card`,
  * `text-callout`, `rounded-xl`, `p-gutter` mean what they mean on the web.
- * The app's font is the system's (SF Pro, Roboto), so there is no family here.
+ * The family is the app's own business (`lib/fonts.ts`, `components/text.tsx`):
+ * Public Sans is one file per weight there, chosen from the weight a class sets.
  */
 export const nativeTheme = {
   colors: Object.fromEntries(NAMES.map((name) => [name, `var(--${name})`])),

@@ -26,7 +26,8 @@
       "label": "Diseño de las tarjetas",
       "balanced": "Equilibrada",
       "compact": "Compacta"
-    }
+    },
+    "breadcrumbs": "Ruta de navegación"
   },
   "nav": {
     "dashboard": "Resumen",
@@ -40,7 +41,12 @@
     "openMenu": "Abrir menú",
     "jobs": "Trabajos",
     "lineup": "Lineup",
-    "timesheets": "Horas"
+    "timesheets": "Horas",
+    "sections": {
+      "sales": "Ventas",
+      "work": "Trabajo",
+      "company": "Empresa"
+    }
   },
   "theme": {
     "toDark": "Cambiar a oscuro",
@@ -517,7 +523,6 @@
     "noAccess": "Tu perfil no tiene acceso a los leads.",
     "searchPlaceholder": "Buscar por título, empresa o contacto…",
     "empty": "No hay leads que coincidan con el filtro.",
-    "backToLeads": "Volver a leads",
     "loading": {
       "title": "Preparando tu lead",
       "subtitle": "Cargando los datos del lead…"
@@ -1143,6 +1148,26 @@
         "failed": "No se pudo enviar el correo. Intenta de nuevo en un momento."
       }
     },
+    "reviewRequest": {
+      "title": "Pedir una reseña",
+      "status": "Solicitud de reseña",
+      "notSent": "Sin enviar",
+      "sentOn": "Enviada {date}",
+      "send": "Enviar solicitud de reseña",
+      "hint": "Le llega a todos los de la cotización, con los enlaces de reseñas, con el texto de Settings → Emails. Enviada a mano, no vuelve a salir sola.",
+      "confirmTitle": "¿Pedir una reseña?",
+      "confirmBody": "{recipients} la recibirá por correo ahora.",
+      "confirm": "Enviar",
+      "sent": "Solicitud de reseña enviada.",
+      "noLinks": "Todavía no hay dónde dejar una reseña, así que no se puede enviar.",
+      "addLinks": "Agregar enlaces de reseñas",
+      "errors": {
+        "notAccepted": "Solo una cotización aceptada puede pedir una reseña.",
+        "alreadySent": "La solicitud de reseña ya se envió.",
+        "noLinks": "Todavía no hay dónde dejar una reseña. Agrega primero un enlace de reseñas.",
+        "failed": "No se pudo enviar el correo. Intenta de nuevo en un momento."
+      }
+    },
     "attachments": {
       "title": "Archivos adjuntos",
       "subtitle": "Planos, fichas técnicas o fotos que viajan con la cotización.",
@@ -1238,6 +1263,7 @@
     "deleted": "Tarea eliminada",
     "complete": "Lista",
     "reopen": "Reabrir",
+    "delete": "Eliminar «{title}»",
     "openList": "Por hacer",
     "doneList": "Terminadas",
     "none": "Nada por hacer.",
@@ -1694,8 +1720,7 @@
       "postCategories": "{count, plural, =0 {Sin categorías} one {# categoría} other {# categorías}}",
       "timeclock": "Descansos de {rest} min · almuerzo de {meal} min no pagado",
       "timeclockMealPaid": "Descansos de {rest} min · almuerzo pagado"
-    },
-    "back": "Volver a {section}"
+    }
   },
   "account": {
     "title": "Mi perfil",
@@ -2587,7 +2612,6 @@
     "noAccess": "No tienes acceso a los trabajos.",
     "new": "Nuevo trabajo",
     "newSubtitle": "Un trabajo sin cotización detrás — una oficina, trámites, cualquier cosa en la que trabaje el equipo.",
-    "backToJobs": "Volver a Trabajos",
     "loading": {
       "title": "Preparando tu trabajo",
       "subtitle": "Cargando los datos del trabajo…"
@@ -2741,7 +2765,6 @@
       "copy": "Copiar",
       "copyAll": "Copiar todo",
       "copied": "Copiado",
-      "backToJob": "Volver a {name}",
       "introEditable": "Lo que se cotizó para este trabajo, tal como está ahora. No lleva precios. Cambia una línea cuando en obra se acuerde algo distinto: cada cambio queda abajo, con quién lo hizo y qué decía antes.",
       "emptyEditable": "Este trabajo todavía no tiene alcance. Se copia de la cotización al vincular una, o agrega la primera línea abajo.",
       "cardEmpty": "Nada todavía: agrega la primera línea.",
@@ -2765,7 +2788,6 @@
     },
     "files": {
       "title": "Docs y archivos",
-      "backToJob": "Volver a {name}",
       "breadcrumb": "Carpetas",
       "count": "{count, plural, =0 {Nada aún} one {# archivo} other {# archivos}}",
       "cardEmpty": "Planos, fotos y documentos de este trabajo.",
@@ -2835,9 +2857,6 @@
     },
     "board": {
       "title": "Message Board",
-      "backToJob": "Volver a {name}",
-      "backToBoard": "Volver al Message Board",
-      "backToPost": "Volver al post",
       "newPost": "Nuevo mensaje",
       "yourDrafts": "{count, plural, one {Tu borrador} other {Tus # borradores}}",
       "draftSaved": "guardado {when}",
@@ -2904,7 +2923,6 @@
       "commentCount": "{count, plural, one {# comentario} other {# comentarios}}",
       "confidential": {
         "title": "Confidencial",
-        "backToBoard": "Volver a Confidencial",
         "empty": "Todavía no se ha publicado nada confidencial en este trabajo.",
         "emptyCanPost": "Todavía no hay mensajes. Aquí va el contrato, el resumen de facturación o cualquier cosa que el equipo de obra no deba ver.",
         "cardEmpty": "Nada confidencial todavía.",
@@ -2913,10 +2931,6 @@
     },
     "todos": {
       "title": "To-dos",
-      "backToJob": "Volver a {name}",
-      "backToTodos": "Volver a los to-dos",
-      "backToList": "Volver a {name}",
-      "backToTodo": "Volver al to-do",
       "openCount": "{count, plural, =0 {No queda nada pendiente} one {Queda # to-do} other {Quedan # to-dos}}",
       "empty": "Este trabajo todavía no tiene listas de to-dos.",
       "emptyCanCreate": "Todavía no hay listas. Una lista es una etapa del trabajo —“Preparación”, “Primera mano”, “Detalles finales”— con los pasos que la componen.",
@@ -2978,9 +2992,6 @@
       "title": "Schedule",
       "upcomingCount": "{count, plural, =0 {Nada próximo} one {# próximo} other {# próximos}}",
       "cardEmpty": "Nada agendado.",
-      "backToJob": "Volver a {name}",
-      "backToSchedule": "Volver al schedule",
-      "backToEvent": "Volver al evento",
       "newEvent": "Nuevo evento",
       "addEvent": "Agregar este evento",
       "saveEvent": "Guardar cambios",
@@ -3027,7 +3038,6 @@
       "title": "Chat",
       "count": "{count, plural, =0 {Sin mensajes} one {# mensaje} other {# mensajes}}",
       "cardEmpty": "Nadie ha escrito todavía.",
-      "backToJob": "Volver a {name}",
       "empty": "Todavía no hay mensajes. Saluda a la gente de este trabajo.",
       "placeholder": "Escribe un mensaje… Usa @ para mencionar a alguien.",
       "message": "Mensaje",
@@ -3126,9 +3136,9 @@
   },
   "mobile": {
     "code": {
-      "subject": "{code} es tu código para entrar a Nodo",
+      "subject": "{code} es tu código para entrar a Nodo CRM",
       "heading": "Tu código para entrar",
-      "line1": "Escribe {code} en la app de Nodo para terminar de entrar.",
+      "line1": "Escribe {code} en la app de Nodo CRM para terminar de entrar.",
       "line2": "Vence en {minutes} minutos. Si no fuiste tú, alguien conoce tu contraseña: avísale al administrador de tu empresa."
     },
     "signIn": {
@@ -3188,7 +3198,7 @@
       "invalid_code": "Ese código no es correcto.",
       "code_not_sent": "No se pudo enviar el código. Vuelve a intentarlo en un momento.",
       "unauthenticated": "Tu sesión terminó. Inicia sesión de nuevo.",
-      "network": "No hay conexión con Nodo. Revisa la señal y vuelve a intentarlo.",
+      "network": "No hay conexión con Nodo CRM. Revisa la señal y vuelve a intentarlo.",
       "generic": "Algo salió mal. Vuelve a intentarlo en un momento.",
       "job_closed": "Este trabajo está terminado, así que no se puede cambiar.",
       "not_found": "Esto ya no está. Puede que lo hayan borrado.",
@@ -3198,7 +3208,8 @@
       "file_type": "Este tipo de archivo no se puede subir.",
       "file_too_large": "Este archivo es demasiado grande.",
       "file_heic": "El formato de esta foto no se puede subir. Prueba tomarla de nuevo.",
-      "upload_failed": "La subida no terminó. Inténtalo de nuevo."
+      "upload_failed": "La subida no terminó. Inténtalo de nuevo.",
+      "order_stale": "La lista cambió mientras movías cosas. Recarga e intenta de nuevo."
     },
     "retry": "Reintentar",
     "job": {
@@ -3217,7 +3228,7 @@
       "cancel": "Cancelar",
       "remove": "Quitar",
       "retry": "Reintentar",
-      "cameraDenied": "Nodo no puede usar la cámara. Permítelo en Ajustes.",
+      "cameraDenied": "Nodo CRM no puede usar la cámara. Permítelo en Ajustes.",
       "openSettings": "Abrir Ajustes"
     },
     "todoFiles": {
@@ -3247,7 +3258,7 @@
       "kilometres": "{km} km",
       "consent": {
         "title": "Antes de marcar",
-        "what": "Nodo registra dónde está tu teléfono al marcar entrada y salida, y cada pocos minutos mientras estás en jornada.",
+        "what": "Nodo CRM registra dónde está tu teléfono al marcar entrada y salida, y cada pocos minutos mientras estás en jornada.",
         "when": "Solo entre la entrada y la salida. Fuera de la jornada no se registra nada.",
         "who": "Tu empresa lo ve junto a tus horas, para revisar el tiempo y el lugar.",
         "keep": "Las posiciones de una jornada se guardan {days} días; tus horas de entrada y salida quedan con tus horas.",
@@ -3255,8 +3266,8 @@
       },
       "permission": {
         "title": "Se necesita la ubicación para marcar",
-        "why": "Nodo revisa que estés en la obra al marcar entrada.",
-        "denied": "La ubicación está desactivada para Nodo. Actívala en los ajustes del teléfono para marcar.",
+        "why": "Nodo CRM revisa que estés en la obra al marcar entrada.",
+        "denied": "La ubicación está desactivada para Nodo CRM. Actívala en los ajustes del teléfono para marcar.",
         "allow": "Permitir ubicación",
         "openSettings": "Abrir ajustes"
       },
@@ -3319,8 +3330,8 @@
       },
       "background": {
         "title": "Permite la ubicación siempre",
-        "why": "Así Nodo sabe cuándo sales de la obra y registra tu recorrido con el teléfono en el bolsillo. Solo entre la entrada y la salida.",
-        "denied": "La ubicación siempre está apagada para Nodo. Sin ella, Nodo no sabe cuándo sales de la obra. Actívala en los ajustes del teléfono.",
+        "why": "Así Nodo CRM sabe cuándo sales de la obra y registra tu recorrido con el teléfono en el bolsillo. Solo entre la entrada y la salida.",
+        "denied": "La ubicación siempre está apagada para Nodo CRM. Sin ella, Nodo CRM no sabe cuándo sales de la obra. Actívala en los ajustes del teléfono.",
         "allow": "Permitir",
         "openSettings": "Abrir ajustes"
       },
@@ -3330,10 +3341,68 @@
         "leftCountdown": "Si no vuelves antes de las {time}, tu jornada termina a la hora en que saliste. ¿Vas a otra obra o a un encargo?",
         "leftBody": "¿Vas a otra obra o a un encargo?",
         "switchTitle": "¿Empezar en {job}?",
-        "switchBody": "Llevas {minutes, plural, one {un minuto} other {# minutos}} en {job}. Abre Nodo para empezar ahí tu jornada.",
+        "switchBody": "Llevas {minutes, plural, one {un minuto} other {# minutos}} en {job}. Abre Nodo CRM para empezar ahí tu jornada.",
         "switchAction": "Empezar aquí",
-        "trackingTitle": "Nodo está registrando tu jornada",
+        "trackingTitle": "Nodo CRM está registrando tu jornada",
         "trackingBody": "Tu ubicación se registra hasta que marques la salida."
+      }
+    },
+    "todos": {
+      "more": "Más opciones",
+      "reorderLists": "Reordenar listas",
+      "reorderTodos": "Reordenar tareas",
+      "reorderHint": "Mantén presionada una manilla y arrástrala hacia arriba o hacia abajo. El nuevo orden se guarda al soltarla.",
+      "nothingToReorder": "Todavía no hay nada que reordenar.",
+      "openList": "Abrir la lista “{name}”",
+      "descriptionFormatted": "Esta descripción tiene formato de la web. Si la editas aquí se conserva el texto y se pierde el formato.",
+      "createList": "Crear lista",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "noTodos": "Esta lista todavía no tiene tareas."
+    },
+    "comments": {
+      "options": "Opciones de este comentario",
+      "editing": "Editando un comentario",
+      "cancelEdit": "Cancelar",
+      "formatted": "Este comentario tiene formato de la web. Si lo guardas aquí se conserva el texto y se pierde el formato."
+    },
+    "files": {
+      "create": "Crear",
+      "options": "Opciones de {name}"
+    },
+    "pickers": {
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente",
+      "setTime": "Listo",
+      "pickTime": "Elegir una hora"
+    },
+    "board": {
+      "webOnly": "Este mensaje tiene una tabla o texto alineado desde la web, así que su texto se edita allá. El título, la categoría y los archivos se pueden cambiar aquí.",
+      "bodyEmpty": "Escribe el mensaje antes de publicarlo."
+    },
+    "uploads": {
+      "progress": "{done} de {total} subidos",
+      "allDone": "{total, plural, one {# archivo subido} other {# archivos subidos}}",
+      "filing": "Guardando en Docs…",
+      "failedCount": "{count, plural, one {# archivo no se subió} other {# archivos no se subieron}}",
+      "preparing": "Preparando…",
+      "uploading": "Subiendo · {percent} %",
+      "done": "Subido",
+      "failed": "No se subió",
+      "photo": "Foto {n}",
+      "video": "Video {n}",
+      "document": "Documento {n}",
+      "retry": "Reintentar {name}",
+      "remove": "Quitar {name}"
+    },
+    "notificationPrefs": {
+      "row": "Notificaciones",
+      "rowHint": "Lo que te llega por correo, en la campana y en este teléfono",
+      "subtitle": "Qué avisos recibes de {company}: cada interruptor vale para el correo, la campana y este teléfono. Lo decides tú, no la empresa.",
+      "groups": {
+        "jobs": "Obras",
+        "clock": "Reloj",
+        "sales": "Ventas"
       }
     }
   },

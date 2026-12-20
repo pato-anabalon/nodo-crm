@@ -46,7 +46,7 @@ export async function CommentThread({
 
   return (
     <section className="space-y-4">
-      <h2 className="text-lg font-semibold">{t("comments", { count: comments.length })}</h2>
+      <h2 className="text-headline">{t("comments", { count: comments.length })}</h2>
       {comments.length > 0 ? (
         <ol className="space-y-5">
           {comments.map((comment) => {
@@ -91,7 +91,7 @@ export async function CommentThread({
       ) : null}
 
       {onCreate ? (
-        <div className="rounded-xl border bg-card p-4">
+        <div className="rounded-2xl border border-muted bg-card shadow-card dark:border-border p-4">
           <CommentForm action={onCreate} jobId={jobId} prefix={prefix} submitLabel={t("addComment")} />
         </div>
       ) : null}

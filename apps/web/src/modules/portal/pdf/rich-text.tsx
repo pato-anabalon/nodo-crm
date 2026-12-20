@@ -3,6 +3,7 @@ import { Element, Text as DomText, type ChildNode } from "domhandler";
 import { Link, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
 import type { ReactElement, ReactNode } from "react";
+import { FONT_FAMILY } from "@nodo/tokens/typography";
 
 /**
  * The sanitised rich text, for the PDF.
@@ -29,7 +30,7 @@ export function RichTextPdf({
 
 const styles = StyleSheet.create({
   paragraph: { marginBottom: 6 },
-  heading: { marginBottom: 4, fontFamily: "Geist", fontWeight: "bold", fontSize: 12 },
+  heading: { marginBottom: 4, fontFamily: FONT_FAMILY, fontWeight: "bold", fontSize: 12 },
   list: { marginBottom: 6 },
   listItem: { flexDirection: "row", marginBottom: 2 },
   listBullet: { width: 14 },
@@ -41,15 +42,15 @@ const styles = StyleSheet.create({
     borderLeftColor: "#9ca3af",
     borderLeftStyle: "solid",
   },
-  blockquoteText: { fontFamily: "Geist", fontStyle: "italic" },
+  blockquoteText: { fontFamily: FONT_FAMILY, fontStyle: "italic" },
   link: { color: "#2563eb", textDecoration: "underline" },
 });
 
 const INLINE_STYLE: Record<string, Style> = {
-  strong: { fontFamily: "Geist", fontWeight: "bold" },
-  b: { fontFamily: "Geist", fontWeight: "bold" },
-  em: { fontFamily: "Geist", fontStyle: "italic" },
-  i: { fontFamily: "Geist", fontStyle: "italic" },
+  strong: { fontFamily: FONT_FAMILY, fontWeight: "bold" },
+  b: { fontFamily: FONT_FAMILY, fontWeight: "bold" },
+  em: { fontFamily: FONT_FAMILY, fontStyle: "italic" },
+  i: { fontFamily: FONT_FAMILY, fontStyle: "italic" },
   u: { textDecoration: "underline" },
   s: { textDecoration: "line-through" },
 };

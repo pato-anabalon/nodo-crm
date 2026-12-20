@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate, formatMoney, formatQuoteNumber } from "@/lib/format";
-import { QUOTE_STATUS_CLASS } from "@/modules/quotes/constants";
+import { QUOTE_STATUS_SOFT_CLASS } from "@/modules/quotes/constants";
 import { JobCompletedMark, isJobCompleted } from "@/modules/quotes/job-completed-mark";
 import { contactDisplayName } from "@/modules/contacts/identity";
 import {
@@ -47,7 +47,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             </Link>
           </Button>
           <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight">{client.name}</h1>
+            <h1 className="text-title-2">{client.name}</h1>
             <p className="text-sm text-muted-foreground">
               {[client.taxId, client.email, client.phone].filter(Boolean).join(" · ") ||
                 t("noDetails")}
@@ -85,7 +85,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
 
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t("people.title")}</CardTitle>
+              <CardTitle>{t("people.title")}</CardTitle>
             </CardHeader>
             <CardContent>
               {client.contacts.length === 0 ? (
@@ -111,7 +111,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
         <div className="lg:col-span-3">
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t("history.title")}</CardTitle>
+              <CardTitle>{t("history.title")}</CardTitle>
               <p className="text-sm text-muted-foreground">{t("history.subtitle")}</p>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -140,7 +140,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
                               {quote.title}
                             </Link>
                             <span className="flex items-center gap-2">
-                              <Badge variant="outline" className={QUOTE_STATUS_CLASS[quote.status]}>
+                              <Badge variant="outline" className={QUOTE_STATUS_SOFT_CLASS[quote.status]}>
                                 {tQuotes(`status.${quote.status}`)}
                               </Badge>
                               {isJobCompleted(quote, canSeeJobs) ? (

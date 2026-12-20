@@ -149,7 +149,7 @@ export function LineupChart({
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
+    <div className="overflow-x-auto rounded-2xl border border-muted bg-card shadow-card dark:border-border">
       <div className="grid" style={{ gridTemplateColumns: `minmax(8rem, 14rem) minmax(${minWidth}px, 1fr)` }}>
         {/* Header: months over weeks. */}
         <div className="sticky left-0 z-20 border-b border-r bg-card" />

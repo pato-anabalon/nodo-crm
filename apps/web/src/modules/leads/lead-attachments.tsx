@@ -34,7 +34,7 @@ export async function LeadAttachmentsPanel({
   return (
     <Card>
       <CardHeader className="gap-1">
-        <CardTitle className="text-base">{t("title", { count: attachments.length })}</CardTitle>
+        <CardTitle>{t("title", { count: attachments.length })}</CardTitle>
         <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
       </CardHeader>
 
@@ -52,7 +52,7 @@ export async function LeadAttachmentsPanel({
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-full flex-col overflow-hidden rounded-lg border bg-background hover:bg-accent"
+                  className="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-colors hover:bg-panel"
                 >
                   {isImage ? (
                     // A remote thumbnail from our own store; next/image would
@@ -81,12 +81,12 @@ export async function LeadAttachmentsPanel({
                     </div>
 
                     {attachment.status === "PENDING" ? (
-                      <Badge variant="outline" className="shrink-0 gap-1">
+                      <Badge variant="warning" className="shrink-0 gap-1">
                         <Loader2 className="size-3 animate-spin" />
                         {t("pending")}
                       </Badge>
                     ) : attachment.status === "FAILED" ? (
-                      <Badge variant="outline" className="shrink-0 gap-1" title={t("failedHint")}>
+                      <Badge variant="danger" className="shrink-0 gap-1" title={t("failedHint")}>
                         <TriangleAlert className="size-3" />
                         {t("failed")}
                       </Badge>

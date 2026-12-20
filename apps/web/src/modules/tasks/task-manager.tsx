@@ -74,7 +74,7 @@ export function TaskManager({
     <div className="space-y-4">
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{compact ? t("addHere") : t("add.title")}</CardTitle>
+          <CardTitle>{compact ? t("addHere") : t("add.title")}</CardTitle>
         </CardHeader>
         <CardContent>
           <form ref={formRef} action={formAction} className="flex flex-wrap items-end gap-3">
@@ -121,80 +121,87 @@ export function TaskManager({
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{showDone ? t("doneList") : t("openList")}</CardTitle>
+          <CardTitle>{showDone ? t("doneList") : t("openList")}</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2">
+        <CardContent>
           {tasks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{showDone ? t("noneDone") : t("none")}</p>
+            <p className="text-sm text-muted-foreground italic">{showDone ? t("noneDone") : t("none")}</p>
           ) : (
-            tasks.map((task) => (
-              <div
-                key={task.id}
-                className="flex flex-wrap items-start gap-3 border-b pb-2 last:border-0 last:pb-0"
-              >
-                <Checkbox
-                  checked={task.done}
-                  disabled={pending}
-                  onCheckedChange={(value) => run(() => setTaskDoneAction(task.id, value === true))}
-                  aria-label={task.title}
-                  className="mt-0.5"
-                />
-
-                <div className="min-w-0 flex-1">
-                  <p className={cn("text-sm", task.done && "text-muted-foreground line-through")}>
-                    {task.title}
-                  </p>
-                  {task.notes ? (
-                    <p className="text-xs text-muted-foreground">{task.notes}</p>
-                  ) : null}
-                  <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    {task.dueLabel ? (
-                      <span className={cn(task.overdue && "font-medium text-[var(--status-viewing)]")}>
-                        {task.overdue ? t("overdue", { date: task.dueLabel }) : t("due", { date: task.dueLabel })}
-                      </span>
-                    ) : null}
-                    {task.assignee ? <Badge variant="outline">{task.assignee}</Badge> : null}
-                    {task.link ? (
-                      <Link href={task.link.href} className="hover:underline">
-                        {task.link.label}
-                      </Link>
-                    ) : null}
-                  </p>
-                </div>
-
-                <div className="flex gap-1">
-                  {task.done ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={pending}
-                      onClick={() => run(() => setTaskDoneAction(task.id, false))}
-                    >
-                      <RotateCcw className="size-4" />
-                      {t("reopen")}
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={pending}
-                      onClick={() => run(() => setTaskDoneAction(task.id, true))}
-                    >
-                      <Check className="size-4" />
-                      {t("complete")}
-                    </Button>
-                  )}
-                  <Button
-                    variant="ghost"
-                    size="sm"
+            // The kit's list: rows on the card, divided by a line, the task in
+            // medium weight and what it hangs off quieter underneath.
+            <ul className="-my-3 divide-y">
+              {tasks.map((task) => (
+                <li key={task.id} className="flex flex-wrap items-start gap-3 py-3">
+                  <Checkbox
+                    checked={task.done}
                     disabled={pending}
-                    onClick={() => run(() => deleteTaskAction(task.id))}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </div>
-              </div>
-            ))
+                    onCheckedChange={(value) => run(() => setTaskDoneAction(task.id, value === true))}
+                    aria-label={task.title}
+                    className="mt-px"
+                  />
+
+                  <div className="min-w-0 flex-1">
+                    <p className={cn("text-sm font-medium", task.done && "font-normal text-muted-foreground line-through")}>
+                      {task.title}
+                    </p>
+                    {task.notes ? <p className="mt-0.5 text-xs text-muted-foreground">{task.notes}</p> : null}
+                    {task.dueLabel || task.assignee || task.link ? (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        {task.dueLabel ? (
+                          // Overdue is the fixed red, not the "viewing now" amber it
+                          // borrowed: those two mean different things.
+                          task.overdue && !task.done ? (
+                            <Badge variant="danger">{t("overdue", { date: task.dueLabel })}</Badge>
+                          ) : (
+                            <span>{t("due", { date: task.dueLabel })}</span>
+                          )
+                        ) : null}
+                        {task.assignee ? <Badge variant="neutral">{task.assignee}</Badge> : null}
+                        {task.link ? (
+                          <Link href={task.link.href} className="font-medium text-[var(--brand-ink)] hover:underline">
+                            {task.link.label}
+                          </Link>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    {task.done ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => run(() => setTaskDoneAction(task.id, false))}
+                      >
+                        <RotateCcw className="size-4" />
+                        {t("reopen")}
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => run(() => setTaskDoneAction(task.id, true))}
+                      >
+                        <Check className="size-4" />
+                        {t("complete")}
+                      </Button>
+                    )}
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={pending}
+                      onClick={() => run(() => deleteTaskAction(task.id))}
+                      aria-label={t("delete", { title: task.title })}
+                      className="text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
           )}
         </CardContent>
       </Card>

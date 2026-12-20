@@ -71,18 +71,22 @@ export function TableSkeleton({ columns, rows = 6 }: { columns: number; rows?: n
 }
 
 /** A row of card tiles, for the dashboard's metrics and settings' groups. */
+/** The overview's statistics strip: one card cut into cells. */
 export function CardRowSkeleton({ cards = 4 }: { cards?: number }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {Array.from({ length: cards }, (_, index) => (
-        <Card key={index}>
-          <CardContent className="space-y-2 pt-6">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-7 w-20" />
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+    <Card className="py-0">
+      <div className="grid grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: cards }, (_, index) => (
+          <div key={index} className="flex items-center gap-4 p-4 sm:p-6">
+            <Skeleton className="hidden size-11 rounded-xl sm:block" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-7 w-20" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
   );
 }
 

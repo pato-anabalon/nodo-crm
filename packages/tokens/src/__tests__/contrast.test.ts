@@ -27,12 +27,17 @@ const TEXT_ON: [ColorName, ColorName[]][] = [
   ["status-declined-text", CARD_GROUNDS],
   ["status-expired-text", CARD_GROUNDS],
   ["status-viewing", CARD_GROUNDS],
+  ["success", ["card", "success-soft"]],
+  ["warning", ["card", "warning-soft"]],
+  ["info", ["card", "info-soft"]],
+  ["danger", ["card", "danger-soft"]],
 ];
 
 /** Text drawn on its own fill: a button, a badge. */
 const FILLS: [ColorName, ColorName][] = [
   ["primary-foreground", "primary"],
   ["destructive-foreground", "destructive"],
+  ["destructive-fill-foreground", "destructive-fill"],
   ["status-draft-fg", "status-draft"],
   ["status-sent-fg", "status-sent"],
   ["status-accepted-fg", "status-accepted"],
@@ -40,11 +45,10 @@ const FILLS: [ColorName, ColorName][] = [
   ["status-expired-fg", "status-expired"],
 ];
 
+/* The kit's secondary text on its lightest grey fill — the one pair the
+   MasterX palette left short. */
 const KNOWN_SHORT: Record<string, number> = {
-  "light muted-foreground on panel": 4.26,
-  "light muted-foreground on muted": 4.35,
-  "light muted-foreground on field": 4.05,
-  "dark destructive-foreground on destructive": 2.76,
+  "light muted-foreground on muted": 4.39,
 };
 
 const pairs = (["light", "dark"] as Scheme[]).flatMap((scheme) => [

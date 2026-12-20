@@ -64,6 +64,45 @@ describe("Checkbox inside a form that resets", () => {
     expect(screen.getByRole("checkbox", { name: "send" })).toHaveAttribute("aria-checked", "true");
   });
 
+  it("keeps an uncontrolled box ticked through the reset a save causes", async () => {
+    render(
+      <form data-testid="form">
+        <Checkbox aria-label="enabled" name="enabled" />
+      </form>,
+    );
+    fireEvent.click(screen.getByRole("checkbox", { name: "enabled" }));
+
+    await act(async () => {
+      (screen.getByTestId("form") as HTMLFormElement).reset();
+    });
+    expect(screen.getByRole("checkbox", { name: "enabled" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("posts what it shows after the reset, ticked or not", async () => {
+    render(
+      <form data-testid="form">
+        <Checkbox aria-label="enabled" name="enabled" />
+        <Checkbox aria-label="copy" name="copy" defaultChecked />
+      </form>,
+    );
+    const form = screen.getByTestId("form") as HTMLFormElement;
+    fireEvent.click(screen.getByRole("checkbox", { name: "enabled" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "copy" }));
+
+    await act(async () => {
+      form.reset();
+    });
+    const posted = new FormData(form);
+    expect(posted.get("enabled")).toBe("on");
+    expect(posted.get("copy")).toBeNull();
+  });
+
+  it("takes up a new defaultChecked when the page is re-rendered", () => {
+    const { rerender } = render(<Checkbox aria-label="enabled" defaultChecked={false} />);
+    rerender(<Checkbox aria-label="enabled" defaultChecked />);
+    expect(screen.getByRole("checkbox", { name: "enabled" })).toHaveAttribute("aria-checked", "true");
+  });
+
   it("still reports a real click after a reset", async () => {
     render(<Controlled />);
     const box = screen.getByRole("checkbox", { name: "send" });

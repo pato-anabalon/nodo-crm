@@ -31,7 +31,7 @@ export function RetentionForm({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t("retention")}</CardTitle>
+        <CardTitle>{t("retention")}</CardTitle>
         <p className="text-sm text-muted-foreground">{t("retentionHint")}</p>
       </CardHeader>
       <CardContent>

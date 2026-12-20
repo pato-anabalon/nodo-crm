@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 
-import { isNavItemActive, NAV_ITEMS, visibleNavItems } from "../navigation";
+import { isNavItemActive, NAV_ITEMS, navSections, visibleNavItems } from "../navigation";
 import type { Permission } from "@nodo/core/auth/permissions";
 
 const perms = (...list: Permission[]) => new Set<Permission>(list);
@@ -34,6 +34,25 @@ describe("visibleNavItems", () => {
     for (const item of NAV_ITEMS) {
       if (item.permission) expect(typeof item.permission).toBe("string");
     }
+  });
+});
+
+describe("navSections", () => {
+  it("heads the menu with the overview on its own, then each titled group in order", () => {
+    const all = visibleNavItems(new Set(NAV_ITEMS.flatMap((i) => (i.permission ? [i.permission] : []))));
+    expect(navSections(all).map((s) => s.section)).toEqual([null, "sales", "work", "company"]);
+  });
+
+  it("leaves out a group the profile sees nothing of", () => {
+    const worker = navSections(visibleNavItems(perms("jobs.read")));
+    expect(worker.map((s) => s.section)).toEqual([null, "work"]);
+    expect(worker[1].items.map((i) => i.href)).toEqual(["/jobs"]);
+  });
+
+  it("declares each group in one run, so no title appears twice", () => {
+    const order = NAV_ITEMS.map((i) => i.section ?? null);
+    const runs = order.filter((section, i) => section !== order[i - 1]);
+    expect(new Set(runs).size).toBe(runs.length);
   });
 });
 

@@ -5,7 +5,8 @@ import { requireCompanyContext, can } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
+import { Pagination } from "@/components/ui/pagination";
 import {
   Table,
   TableBody,
@@ -64,14 +65,14 @@ export default async function LeadsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="text-title-2">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">
             {seesAll ? t("countInCompany", { count: total }) : t("countMine", { count: total })}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="ghost" size="sm">
+          <Button asChild variant="ghost">
             <Link href={filters.discarded ? "/leads" : "/leads?discarded=1"}>
               {filters.discarded ? t("showInbox") : t("showDiscarded")}
             </Link>
@@ -90,12 +91,7 @@ export default async function LeadsPage({
 
       <form className="flex flex-wrap gap-2">
         {filters.discarded ? <input type="hidden" name="discarded" value="1" /> : null}
-        <Input
-          name="q"
-          defaultValue={filters.q ?? ""}
-          placeholder={t("searchPlaceholder")}
-          className="max-w-xs"
-        />
+        <SearchInput name="q" defaultValue={filters.q ?? ""} placeholder={t("searchPlaceholder")} />
         <NativeSelect
           name="status"
           defaultValue={filters.status ?? ""}
@@ -177,7 +173,7 @@ export default async function LeadsPage({
                 items.map((lead) => (
                   <TableRow key={lead.id}>
                     <TableCell>
-                      <Link href={`/leads/${lead.id}`} className="font-medium hover:underline">
+                      <Link href={`/leads/${lead.id}`} className="font-semibold hover:underline">
                         {lead.title}
                       </Link>
                       {lead.companyName ? (
@@ -231,25 +227,14 @@ export default async function LeadsPage({
             </TableBody>
           </Table>
       </TableCard>
-      {pageCount > 1 ? (
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
-            {tCommon("pageOf", { page, total: pageCount })}
-          </span>
-          <div className="flex gap-2">
-            {page > 1 ? (
-              <Button asChild variant="outline" size="sm">
-                <Link href={buildPageHref(filters, page - 1)}>{tCommon("previous")}</Link>
-              </Button>
-            ) : null}
-            {page < pageCount ? (
-              <Button asChild variant="outline" size="sm">
-                <Link href={buildPageHref(filters, page + 1)}>{tCommon("next")}</Link>
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        href={(n) => buildPageHref(filters, n)}
+        summary={tCommon("pageOf", { page, total: pageCount })}
+        previousLabel={tCommon("previous")}
+        nextLabel={tCommon("next")}
+      />
     </div>
   );
 }

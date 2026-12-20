@@ -50,7 +50,7 @@ export async function RepTable({
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.userId}>
-              <TableCell primary className="font-medium">{row.name}</TableCell>
+              <TableCell primary className="font-semibold">{row.name}</TableCell>
               <TableCell label={t("leads")} className="text-right tabular-nums">{number(row.leads)}</TableCell>
               <TableCell label={t("sent")} className="text-right tabular-nums">{number(row.sent.count)}</TableCell>
               <TableCell label={t("accepted")} className="text-right tabular-nums">{number(row.accepted.count)}</TableCell>

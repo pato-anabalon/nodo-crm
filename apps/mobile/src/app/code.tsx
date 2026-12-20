@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch } from "react-native";
+import { Text } from "@/components/text";
 import { useTranslations } from "use-intl";
 import { Button } from "@/components/button";
 import { Field } from "@/components/field";
-import { ErrorText, Screen, Title } from "@/components/screen";
+import { AuthCard, AuthHeader, ErrorText, Screen } from "@/components/screen";
 import { useColor } from "@/lib/brand";
 import { errorKey, useErrorText } from "@/lib/errors";
 import { useSession } from "@/lib/session";
@@ -43,8 +44,8 @@ export default function Code() {
     <Screen>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
         <ScrollView contentContainerClassName="grow justify-center gap-section px-gutter py-section" keyboardShouldPersistTaps="handled">
-          <Title subtitle={t("body", { email: state.email })}>{t("title")}</Title>
-          <View className="gap-stack-loose">
+          <AuthHeader title={t("title")} subtitle={t("body", { email: state.email })} />
+          <AuthCard>
             <Field
               label={t("label")}
               value={code}
@@ -56,6 +57,9 @@ export default function Code() {
               maxLength={6}
               returnKeyType="go"
               onSubmitEditing={() => code.length === 6 && submit()}
+              // Six digits read as a code, not as a word: large, spaced, centred.
+              inputClassName="min-h-14 text-center text-title-2 tabular-nums"
+              style={{ letterSpacing: 8 }}
             />
             <Pressable
               accessibilityRole="switch"
@@ -67,11 +71,9 @@ export default function Code() {
               <Switch value={trust} onValueChange={setTrust} trackColor={{ true: track }} />
             </Pressable>
             <ErrorText>{error ? errorText(error) : null}</ErrorText>
-          </View>
-          <View className="gap-stack">
             <Button label={busy ? t("submitting") : t("submit")} busy={busy} disabled={code.length !== 6} onPress={submit} />
-            <Button label={t("restart")} variant="ghost" onPress={restart} />
-          </View>
+          </AuthCard>
+          <Button label={t("restart")} variant="ghost" onPress={restart} />
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>

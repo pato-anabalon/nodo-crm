@@ -1,6 +1,6 @@
 "use client";
 
-import Link, { useLinkStatus } from "next/link";
+import { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -20,7 +20,8 @@ import {
   Users,
 } from "lucide-react";
 import { CompanyLogo } from "@/components/company-logo";
-import { isNavItemActive, type NavItem } from "@/lib/navigation";
+import { isNavItemActive, navSections, type NavItem } from "@/lib/navigation";
+import { IntentLink } from "@/components/intent-link";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,9 +53,12 @@ type SidebarProps = {
 
 function SidebarBrand({ companyName, logoUrl }: Omit<SidebarProps, "items">) {
   return (
-    <div className="flex h-14 shrink-0 items-center gap-2.5 border-b px-4">
+    <div className="flex h-16 shrink-0 items-center gap-3 px-5">
       <CompanyLogo name={companyName} logoUrl={logoUrl} size="sm" />
-      <span className="truncate text-sm font-semibold">{companyName}</span>
+      {/* Smaller than a heading, and allowed a second line: a company's legal
+          name runs long ("PlasterPro Solution Limited") and cut short it reads
+          as somebody else's. */}
+      <span className="line-clamp-2 text-callout leading-tight font-semibold">{companyName}</span>
     </div>
   );
 }
@@ -83,30 +87,43 @@ function SidebarLinks({
   const t = useTranslations("nav");
 
   return (
-    <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
-      {items.map((item) => {
-        const Icon = ICONS[item.icon];
-        const active = isNavItemActive(item, pathname);
+    // No right padding: the chosen item runs to the sidebar's edge, so it
+    // reads as a tab of the page beside it (the kit's shape).
+    <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2 pl-3">
+      {navSections(items).map(({ section, items: group }) => (
+        <div key={section ?? "top"} className="flex flex-col gap-1 pb-4">
+          {section ? (
+            <p className="px-4 pt-2 pb-2 text-sm font-medium text-foreground">{t(`sections.${section}`)}</p>
+          ) : null}
+          {group.map((item) => {
+            const Icon = ICONS[item.icon];
+            const active = isNavItemActive(item, pathname);
 
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-              active
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-            )}
-          >
-            <Icon className="size-4 shrink-0" />
-            {t(item.labelKey)}
-            <NavLinkPending />
-          </Link>
-        );
-      })}
+            return (
+              <IntentLink
+                key={item.href}
+                href={item.href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  // The border is on every item, clear until chosen, so choosing
+                  // one moves nothing. Open on the right: the tab runs into the
+                  // panel through the sidebar's edge, and its outline is what
+                  // sets it off from a white sidebar in light mode.
+                  "flex items-center gap-3 rounded-l-full border border-r-0 border-transparent py-2.5 pr-3 pl-4 text-sm transition-colors",
+                  active
+                    ? "border-sidebar-border bg-panel font-medium text-foreground"
+                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                )}
+              >
+                <Icon className={cn("size-[18px] shrink-0", active ? "text-primary" : "text-muted-foreground")} />
+                {t(item.labelKey)}
+                <NavLinkPending />
+              </IntentLink>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 }
@@ -115,7 +132,9 @@ export function AppSidebar({ companyName, logoUrl, items }: SidebarProps) {
   const pathname = usePathname();
 
   return (
-    <aside className="no-print hidden h-full w-60 shrink-0 flex-col border-r bg-background md:flex">
+    // The edge is an inset shadow, not a border: it paints under the items, so
+    // the chosen one covers it and joins the panel.
+    <aside className="no-print hidden h-full w-[260px] shrink-0 flex-col bg-sidebar shadow-[inset_-1px_0_0_var(--sidebar-border)] md:flex">
       <SidebarBrand companyName={companyName} logoUrl={logoUrl} />
       <SidebarLinks items={items} pathname={pathname} />
     </aside>

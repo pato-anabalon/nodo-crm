@@ -4,11 +4,13 @@ import { getTranslations } from "next-intl/server";
 import { can, requireCompanyContext } from "@/lib/auth/session";
 import { roleDisplayName } from "@/lib/auth/role-name";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CircleDollarSign, Trophy, Users, XCircle, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { leadPipelineSummary } from "@/modules/leads/service";
 import { listQuotes, recentQuotesByStatus } from "@/modules/quotes/service";
 import { LEAD_PIPELINE, isClosedStatus } from "@/modules/leads/constants";
-import { QUOTE_STATUS_CLASS } from "@/modules/quotes/constants";
+import { QUOTE_STATUS_SOFT_CLASS } from "@/modules/quotes/constants";
 import { JobCompletedMark, isJobCompleted } from "@/modules/quotes/job-completed-mark";
 import { HiddenAmount } from "@/modules/quotes/hidden-amount";
 import { QuoteStatus } from "@/generated/prisma/enums";
@@ -75,7 +77,7 @@ export default async function DashboardPage() {
       title: quote.title,
       reference: formatQuoteNumber(ctx.company.quotePrefix, quote.number),
       statusLabel: tQuotes(`status.${quote.status}`),
-      statusClass: QUOTE_STATUS_CLASS[quote.status],
+      statusClass: QUOTE_STATUS_SOFT_CLASS[quote.status],
       jobCompletedLabel: isJobCompleted(quote, canSeeJobs) ? tQuotes("jobCompleted") : null,
       amount: canSeeAmounts ? (
         formatMoney(Number(quote.total), quote.currency, ctx.company.formatLocale)
@@ -92,7 +94,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-title-2">
           {t("greeting", { name: ctx.user.name ?? ctx.user.email })}
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -103,16 +105,31 @@ export default async function DashboardPage() {
         </p>
       </div>
 
+      {/* One card cut into cells, the kit's statistics strip: four figures
+          read as one glance at the pipeline rather than four separate things. */}
       {showFunnel ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Metric label={t("openOpportunities")} value={String(openCount)} />
-          <Metric
-            label={t("pipelineValue")}
-            value={formatMoney(openValue, ctx.company.currency, ctx.company.formatLocale)}
-          />
-          <Metric label={t("won")} value={String(byStatus.get("WON")?.count ?? 0)} />
-          <Metric label={t("lost")} value={String(byStatus.get("LOST")?.count ?? 0)} />
-        </div>
+        <Card className="py-0">
+          <div className="grid grid-cols-2 lg:grid-cols-4 [&>*]:border-border max-lg:[&>*:nth-child(-n+2)]:border-b lg:[&>*:not(:first-child)]:border-l max-lg:[&>*:nth-child(odd)]:border-r">
+            <Metric icon={Users} label={t("openOpportunities")} value={String(openCount)} />
+            <Metric
+              icon={CircleDollarSign}
+              label={t("pipelineValue")}
+              value={formatMoney(openValue, ctx.company.currency, ctx.company.formatLocale)}
+            />
+            <Metric
+              icon={Trophy}
+              tone="success"
+              label={t("won")}
+              value={String(byStatus.get("WON")?.count ?? 0)}
+            />
+            <Metric
+              icon={XCircle}
+              tone="danger"
+              label={t("lost")}
+              value={String(byStatus.get("LOST")?.count ?? 0)}
+            />
+          </div>
+        </Card>
       ) : null}
 
       {/* Funnel and latest quotes read as one pair of questions — what's
@@ -123,9 +140,9 @@ export default async function DashboardPage() {
           {showFunnel ? (
             <Card className="h-full">
               <CardHeader>
-                <CardTitle className="text-base">{t("funnel")}</CardTitle>
+                <CardTitle>{t("funnel")}</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-2">
+              <CardContent className="space-y-3">
                 {LEAD_PIPELINE.map((status) => {
                   const count = byStatus.get(status)?.count ?? 0;
                   const share = openCount > 0 ? Math.round((count / openCount) * 100) : 0;
@@ -135,7 +152,7 @@ export default async function DashboardPage() {
                       <span className="w-28 shrink-0 text-muted-foreground">
                         {tLeads(`status.${status}`)}
                       </span>
-                      <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                      <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-muted">
                         <div
                           className="h-full rounded-full bg-primary"
                           style={{ width: `${Math.min(100, share)}%` }}
@@ -177,18 +194,48 @@ export default async function DashboardPage() {
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+/**
+ * A cell of the statistics strip. The chip carries the company's colour for
+ * the pipeline itself; won and lost take the fixed tones, because green and
+ * red mustn't change meaning with a company's brand.
+ */
+function Metric({
+  icon: Icon,
+  label,
+  value,
+  tone = "brand",
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  tone?: "brand" | "success" | "danger";
+}) {
   return (
-    <Card>
-      <CardContent>
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
-      </CardContent>
-    </Card>
+    <div className="flex min-w-0 items-center gap-4 p-4 sm:p-6">
+      <span
+        className={cn(
+          "hidden size-11 shrink-0 items-center justify-center rounded-xl sm:flex",
+          tone === "brand" && "bg-primary/10 text-[var(--brand-ink)]",
+          tone === "success" && "bg-success-soft text-success",
+          tone === "danger" && "bg-danger-soft text-danger",
+        )}
+      >
+        <Icon className="size-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="truncate text-sm text-muted-foreground">{label}</p>
+        <p className="mt-1 truncate text-title-2 tabular-nums">{value}</p>
+      </div>
+    </div>
   );
 }
 
-/** The format `latestQuotes`, `lastSent` and `lastAccepted` all share. */
+/**
+ * The format `latestQuotes`, `lastSent` and `lastAccepted` all share: the
+ * kit's "Recent Deals" — rows on the card itself, divided by a line, the
+ * subject in semibold with its reference under it and the status as a soft
+ * badge at the end.
+ */
 function QuoteListCard({
   title,
   emptyLabel,
@@ -201,31 +248,34 @@ function QuoteListCard({
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-2">
+      <CardContent>
         {rows.length === 0 ? (
           <p className="text-sm text-muted-foreground italic">{emptyLabel}</p>
         ) : (
-          rows.map((row) => (
-            <Link
-              key={row.id}
-              href={`/quotes/${row.id}`}
-              className="flex items-center justify-between rounded-md border p-3 text-sm hover:bg-accent"
-            >
-              <div>
-                <p className="font-medium">{row.title}</p>
-                <p className="font-mono text-xs text-muted-foreground">{row.reference}</p>
-              </div>
-              <div className="flex items-center gap-3">
-                <Badge variant="outline" className={row.statusClass}>
-                  {row.statusLabel}
-                </Badge>
-                {row.jobCompletedLabel ? <JobCompletedMark label={row.jobCompletedLabel} /> : null}
-                <span className="tabular-nums">{row.amount}</span>
-              </div>
-            </Link>
-          ))
+          <ul className="-my-2 divide-y">
+            {rows.map((row) => (
+              <li key={row.id}>
+                <Link
+                  href={`/quotes/${row.id}`}
+                  className="-mx-3 flex items-center justify-between gap-3 rounded-lg px-3 py-3 text-sm transition-colors hover:bg-muted/60"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{row.title}</p>
+                    <p className="text-caption text-[var(--brand-ink)]">{row.reference}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    <Badge variant="outline" className={row.statusClass}>
+                      {row.statusLabel}
+                    </Badge>
+                    {row.jobCompletedLabel ? <JobCompletedMark label={row.jobCompletedLabel} /> : null}
+                    <span className="text-right tabular-nums">{row.amount}</span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
       </CardContent>
     </Card>

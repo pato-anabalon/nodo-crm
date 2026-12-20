@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { can, requireCompanyContext } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Pagination } from "@/components/ui/pagination";
 import { elapsedLabel } from "@/lib/elapsed-label";
 import { jobListFilterFromParams } from "@/modules/jobs/schemas";
 import { listJobs, recentJobActivity } from "@/modules/jobs/service";
@@ -51,7 +52,7 @@ const [t, tElapsed, tCommon] = await Promise.all([
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="text-title-2">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
         {can(ctx, "jobs.create") ? (
@@ -80,28 +81,19 @@ const [t, tElapsed, tCommon] = await Promise.all([
             }))}
           />
 
-          {pageCount > 1 ? (
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">{tCommon("pageOf", { page, total: pageCount })}</span>
-              <div className="flex gap-2">
-                {page > 1 ? (
-                  <Button asChild variant="outline" size="sm">
-                    <Link href={jobsHref(filter.show, filter.q, page - 1)}>{tCommon("previous")}</Link>
-                  </Button>
-                ) : null}
-                {page < pageCount ? (
-                  <Button asChild variant="outline" size="sm">
-                    <Link href={jobsHref(filter.show, filter.q, page + 1)}>{tCommon("next")}</Link>
-                  </Button>
-                ) : null}
-              </div>
-            </div>
-          ) : null}
+          <Pagination
+            page={page}
+            pageCount={pageCount}
+            href={(n) => jobsHref(filter.show, filter.q, n)}
+            summary={tCommon("pageOf", { page, total: pageCount })}
+            previousLabel={tCommon("previous")}
+            nextLabel={tCommon("next")}
+          />
         </div>
 
         <Card className="h-fit">
           <CardContent className="space-y-4">
-            <h2 className="text-sm font-semibold">{t("recentActivity")}</h2>
+            <h2 className="text-callout font-semibold">{t("recentActivity")}</h2>
             {recent.length === 0 ? (
               <p className="text-sm italic text-muted-foreground">{t("noRecentActivity")}</p>
             ) : (

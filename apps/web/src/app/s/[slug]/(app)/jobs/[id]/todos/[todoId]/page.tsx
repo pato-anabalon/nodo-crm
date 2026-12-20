@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, Pencil, Users } from "lucide-react";
+import { CalendarDays, Pencil, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { JobHeader } from "@/modules/jobs/job-header";
 import { can } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/rich-text";
@@ -45,28 +46,16 @@ export default async function TodoPage({ params }: { params: Promise<Params> }) 
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <div className="flex items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={listHref} aria-label={t("backToList", { name: todo.list.name })}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <p className="truncate pt-2 text-sm text-muted-foreground">
-          <Link href={`/jobs/${job.id}`} className="hover:underline">
-            {job.name}
-          </Link>
-          {" › "}
-          <Link href={`/jobs/${job.id}/todos`} className="hover:underline">
-            {t("title")}
-          </Link>
-          {" › "}
-          <Link href={listHref} className="hover:underline">
-            {todo.list.name}
-          </Link>
-        </p>
-      </div>
+      <JobHeader
+        job={job}
+        trail={[
+          { label: t("title"), href: `/jobs/${job.id}/todos` },
+          { label: todo.list.name, href: listHref },
+          { label: todo.title },
+        ]}
+      />
 
-      <article className="space-y-6 rounded-xl border bg-card p-5 sm:p-8">
+      <article className="space-y-6 rounded-2xl border border-muted bg-card shadow-card dark:border-border p-5 sm:p-8">
         <header className="flex items-start gap-3">
           <span className="pt-0.5">
             <TodoPageCheck

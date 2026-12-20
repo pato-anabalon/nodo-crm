@@ -1,12 +1,17 @@
 import * as React from "react"
 import { cn } from "cn"
 
+/**
+ * The kit's card lifts off the panel on a wide, faint shadow; the border is
+ * the lightest grey there is, only there to hold the edge where the shadow
+ * thins out. In dark the shadow can't show, so the border does the work.
+ */
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
+        "flex flex-col gap-6 rounded-2xl border border-muted bg-card py-6 text-card-foreground shadow-card dark:border-border",
         className
       )}
       {...props}
@@ -31,7 +36,9 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
+      // The kit's card title: 14 semibold, the same in every card, so a card's
+      // weight comes from what is in it rather than from its heading.
+      className={cn("text-callout font-semibold", className)}
       {...props}
     />
   )

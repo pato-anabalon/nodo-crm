@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { JobHeader } from "@/modules/jobs/job-header";
 import { can } from "@/lib/auth/session";
-import { Button } from "@/components/ui/button";
 import { requireJobContext } from "@/modules/jobs/access";
 import { CommentThread } from "@/modules/jobs/comments/thread";
 import { assignableMembers, getTodoList } from "@/modules/jobs/todos/service";
@@ -36,24 +34,9 @@ export default async function TodoListPage({ params }: { params: Promise<Params>
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <div className="flex items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={`/jobs/${job.id}/todos`} aria-label={t("backToTodos")}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <p className="truncate pt-2 text-sm text-muted-foreground">
-          <Link href={`/jobs/${job.id}`} className="hover:underline">
-            {job.name}
-          </Link>
-          {" › "}
-          <Link href={`/jobs/${job.id}/todos`} className="hover:underline">
-            {t("title")}
-          </Link>
-        </p>
-      </div>
+      <JobHeader job={job} trail={[{ label: t("title"), href: `/jobs/${job.id}/todos` }, { label: list.name }]} />
 
-      <article className="space-y-4 rounded-xl border bg-card p-5 sm:p-8">
+      <article className="space-y-4 rounded-2xl border border-muted bg-card shadow-card dark:border-border p-5 sm:p-8">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-balance">{list.name}</h1>

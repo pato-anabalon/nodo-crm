@@ -128,7 +128,7 @@ export function TeamManager({
       {canInvite ? (
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">{t("invite.title")}</CardTitle>
+            <CardTitle>{t("invite.title")}</CardTitle>
             <p className="text-sm text-muted-foreground">{t("invite.subtitle")}</p>
           </CardHeader>
           <CardContent>
@@ -161,7 +161,7 @@ export function TeamManager({
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{t("members")}</CardTitle>
+          <CardTitle>{t("members")}</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
@@ -190,7 +190,7 @@ export function TeamManager({
                   return (
                     <TableRow key={member.userId}>
                       <TableCell primary>
-                        <p className="font-medium">{member.name ?? member.email}</p>
+                        <p className="font-semibold">{member.name ?? member.email}</p>
                         <p className="text-xs font-normal break-all text-muted-foreground">{member.email}</p>
                       </TableCell>
 
@@ -236,7 +236,7 @@ export function TeamManager({
                       ) : null}
 
                       <TableCell label={t("columns.status")}>
-                        <Badge variant={suspended ? "secondary" : "outline"}>
+                        <Badge variant={suspended ? "warning" : "success"}>
                           {t(`status.${member.status}`)}
                         </Badge>
                         {member.isSelf ? (
@@ -297,7 +297,7 @@ export function TeamManager({
       {invitations.length > 0 ? (
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">{t("pending")}</CardTitle>
+            <CardTitle>{t("pending")}</CardTitle>
             <p className="text-sm text-muted-foreground">{t("pendingHint")}</p>
           </CardHeader>
           <CardContent className="space-y-2">

@@ -59,7 +59,7 @@ export default async function NewQuotePage({
             <ArrowLeft className="size-4" />
           </Link>
         </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("new")}</h1>
+        <h1 className="text-title-2">{t("new")}</h1>
       </div>
 
       <TemplatePicker

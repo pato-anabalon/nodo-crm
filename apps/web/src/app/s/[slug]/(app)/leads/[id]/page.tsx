@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FilePlus2 } from "lucide-react";
+import { FilePlus2 } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { can, requireCompanyContext } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getLead, listSourceOptions } from "@/modules/leads/service";
 import { listCompanyMembers } from "@/modules/team/service";
 import { LeadForm } from "@/modules/leads/lead-form";
@@ -33,7 +34,7 @@ import {
   updateLeadAction,
 } from "@/modules/leads/actions";
 import { leadStatusVariant } from "@/modules/leads/constants";
-import { QUOTE_STATUS_CLASS } from "@/modules/quotes/constants";
+import { QUOTE_STATUS_SOFT_CLASS } from "@/modules/quotes/constants";
 import { JobCompletedMark, isJobCompleted } from "@/modules/quotes/job-completed-mark";
 import { formatMoney, formatQuoteNumber } from "@/lib/format";
 
@@ -85,38 +86,37 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <Button asChild variant="ghost" size="icon">
-            <Link href="/leads" aria-label={t("backToLeads")}>
-              <ArrowLeft className="size-4" />
-            </Link>
-          </Button>
-          <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight">{lead.title}</h1>
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              {discarded ? (
-                <Badge variant="destructive">{t("discarded")}</Badge>
-              ) : (
-                <Badge variant={leadStatusVariant(lead.status)}>{t(`status.${lead.status}`)}</Badge>
-              )}
-              <span>
-                {t(`source.${lead.source}`)}
-                {lead.sourceDetail ? ` · ${lead.sourceDetail}` : ""}
-              </span>
-              {lead.companyName ? <span>· {lead.companyName}</span> : null}
-              <span>
-                · {t("columns.owner")}: {lead.owner?.name ?? lead.owner?.email ?? tCommon("unassigned")}
-              </span>
-            </div>
-            {discarded && lead.discardedBy ? (
-              <p className="text-xs text-muted-foreground">
-                {t("discardedBy", {
-                  name: lead.discardedBy.name ?? lead.discardedBy.email,
-                })}
-                {lead.discardReason ? ` — ${lead.discardReason}` : ""}
-              </p>
-            ) : null}
+        {/* The kit's page header, as on a quote: the title with its state
+            beside it, the path under it — which is also the way back. */}
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-title-2">{lead.title}</h1>
+            {discarded ? (
+              <Badge variant="danger">{t("discarded")}</Badge>
+            ) : (
+              <Badge variant={leadStatusVariant(lead.status)}>{t(`status.${lead.status}`)}</Badge>
+            )}
           </div>
+          <Breadcrumbs
+            label={tCommon("breadcrumbs")}
+            items={[{ label: t("title"), href: "/leads" }, { label: lead.title }]}
+          />
+          <p className="text-sm text-muted-foreground">
+            {t(`source.${lead.source}`)}
+            {lead.sourceDetail ? ` · ${lead.sourceDetail}` : ""}
+            {lead.companyName ? ` · ${lead.companyName}` : ""}
+            {" · "}
+            {t("columns.owner")}:{" "}
+            <span className="text-foreground">{lead.owner?.name ?? lead.owner?.email ?? tCommon("unassigned")}</span>
+          </p>
+          {discarded && lead.discardedBy ? (
+            <p className="text-xs text-muted-foreground">
+              {t("discardedBy", {
+                name: lead.discardedBy.name ?? lead.discardedBy.email,
+              })}
+              {lead.discardReason ? ` — ${lead.discardReason}` : ""}
+            </p>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -215,7 +215,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           {canEdit ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">{t("notes.title")}</CardTitle>
+                <CardTitle>{t("notes.title")}</CardTitle>
               </CardHeader>
               <CardContent>
                 <LeadNoteForm action={noteAction} />
@@ -226,7 +226,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           {canEdit || scheduled.length > 0 ? (
             <Card>
               <CardHeader>
-                <CardTitle className="text-base">{t("schedule.title")}</CardTitle>
+                <CardTitle>{t("schedule.title")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-5">
                 <LeadScheduledActions
@@ -282,34 +282,36 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           {lead.quotes.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("noQuotes")}</p>
           ) : (
-            <ul className="space-y-2">
-              {lead.quotes.map((quote) => (
-                <li key={quote.id}>
-                  <Link
-                    href={`/quotes/${quote.id}`}
-                    className="flex items-center justify-between rounded-lg border bg-background p-4 hover:bg-accent"
-                  >
-                    <div>
-                      <p className="font-medium">{quote.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {formatQuoteNumber(ctx.company.quotePrefix, quote.number)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Badge variant="outline" className={QUOTE_STATUS_CLASS[quote.status]}>
-                        {tQuotes(`status.${quote.status}`)}
-                      </Badge>
-                      {isJobCompleted(quote, canSeeJobs) ? (
-                        <JobCompletedMark label={tQuotes("jobCompleted")} />
-                      ) : null}
-                      <span className="tabular-nums">
-                        {formatMoney(Number(quote.total), quote.currency, ctx.company.formatLocale)}
-                      </span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <Card className="gap-0 overflow-hidden py-0">
+              <ul className="divide-y">
+                {lead.quotes.map((quote) => (
+                  <li key={quote.id}>
+                    <Link
+                      href={`/quotes/${quote.id}`}
+                      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-4 transition-colors hover:bg-panel"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold">{quote.title}</p>
+                        <p className="text-xs font-medium text-[var(--brand-ink)]">
+                          {formatQuoteNumber(ctx.company.quotePrefix, quote.number)}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Badge variant="outline" className={QUOTE_STATUS_SOFT_CLASS[quote.status]}>
+                          {tQuotes(`status.${quote.status}`)}
+                        </Badge>
+                        {isJobCompleted(quote, canSeeJobs) ? (
+                          <JobCompletedMark label={tQuotes("jobCompleted")} />
+                        ) : null}
+                        <span className="font-semibold tabular-nums">
+                          {formatMoney(Number(quote.total), quote.currency, ctx.company.formatLocale)}
+                        </span>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card>
           )}
         </TabsContent>
       </Tabs>

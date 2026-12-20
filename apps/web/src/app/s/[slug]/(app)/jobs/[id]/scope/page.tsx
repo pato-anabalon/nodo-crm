@@ -1,7 +1,5 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { Button } from "@/components/ui/button";
+import { JobHeader } from "@/modules/jobs/job-header";
 import { CopyButton } from "@/components/copy-button";
 import { RichText } from "@/components/rich-text";
 import { can } from "@/lib/auth/session";
@@ -45,28 +43,24 @@ export default async function JobScopePage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={`/jobs/${job.id}`} aria-label={t("backToJob", { name: job.name })}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-          <p className="truncate text-sm text-muted-foreground">{job.name}</p>
-        </div>
-        {entries.length > 0 ? (
-          <CopyButton
-            label={t("copyAll")}
-            copiedLabel={t("copied")}
-            text={entries.map((entry) => entry.text).join("\n\n---\n\n")}
-            html={entries.map((entry) => entry.html).join("<hr>")}
-          />
-        ) : null}
-      </div>
+      <JobHeader
+        job={job}
+        title={t("title")}
+        trail={[{ label: t("title") }]}
+        actions={
+          entries.length > 0 ? (
+            <CopyButton
+              label={t("copyAll")}
+              copiedLabel={t("copied")}
+              text={entries.map((entry) => entry.text).join("\n\n---\n\n")}
+              html={entries.map((entry) => entry.html).join("<hr>")}
+            />
+          ) : null
+        }
+      />
 
       {entries.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm italic text-muted-foreground">
+        <p className="rounded-2xl border border-dashed p-8 text-center text-sm italic text-muted-foreground">
           {canEdit ? t("emptyEditable") : t("empty")}
         </p>
       ) : (

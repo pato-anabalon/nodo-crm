@@ -58,7 +58,7 @@ export function IngestKeysManager({
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("howTo")}</CardTitle>
+          <CardTitle>{t("howTo")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">{t("howToBody")}</p>
@@ -89,7 +89,7 @@ Content-Type: application/json
       {canManage ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("newKey")}</CardTitle>
+            <CardTitle>{t("newKey")}</CardTitle>
           </CardHeader>
           <CardContent>
             <form action={formAction} className="space-y-4">
@@ -116,7 +116,7 @@ Content-Type: application/json
                         className={`rounded-lg border p-3 text-left transition-colors ${
                           selected
                             ? "border-primary bg-primary/5"
-                            : "hover:bg-accent hover:text-accent-foreground"
+                            : "hover:bg-panel"
                         }`}
                       >
                         <span className="block text-sm font-medium">{t(`types.${option}`)}</span>
@@ -165,7 +165,7 @@ Content-Type: application/json
             {keys.map((key) => (
               <li
                 key={key.id}
-                className={`flex flex-wrap items-start gap-3 rounded-lg border bg-background p-4 ${
+                className={`flex flex-wrap items-start gap-3 rounded-xl border bg-card p-4 ${
                   key.revoked ? "opacity-60" : ""
                 }`}
               >

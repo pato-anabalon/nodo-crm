@@ -121,7 +121,7 @@ export function MessageThread({
   return (
     <Card>
       <CardHeader className="gap-1">
-        <CardTitle className="text-base">{t("messages")}</CardTitle>
+        <CardTitle>{t("messages")}</CardTitle>
         <p className="text-xs text-muted-foreground">{t("messagesBody")}</p>
       </CardHeader>
 

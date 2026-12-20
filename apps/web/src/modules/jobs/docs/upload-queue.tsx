@@ -162,7 +162,7 @@ export function UploadProgress({ items, onRetry }: { items: UploadItem[]; onRetr
   const t = useTranslations("jobs.files");
   if (items.length === 0) return null;
   return (
-    <ul className="divide-y rounded-lg border bg-background">
+    <ul className="divide-y rounded-lg border bg-card">
       {items.map((item) => (
         <li key={item.key} className="flex items-center gap-3 px-3 py-2 text-sm">
           <StatusIcon status={item.status} />

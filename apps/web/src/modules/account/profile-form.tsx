@@ -33,7 +33,7 @@ export function ProfileForm({
   return (
     <Card>
       <CardHeader className="gap-1">
-        <CardTitle className="text-base">{t("detailsTitle")}</CardTitle>
+        <CardTitle>{t("detailsTitle")}</CardTitle>
         <p className="text-sm text-muted-foreground">{t("detailsSubtitle")}</p>
       </CardHeader>
       <CardContent>

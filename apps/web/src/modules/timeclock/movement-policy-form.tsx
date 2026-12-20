@@ -38,7 +38,7 @@ export function MovementPolicyForm({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t("movement")}</CardTitle>
+        <CardTitle>{t("movement")}</CardTitle>
         <p className="text-sm text-muted-foreground">{t("movementHint")}</p>
       </CardHeader>
       <CardContent>

@@ -2,19 +2,22 @@ import { router } from "expo-router";
 import { Image } from "expo-image";
 import { Check, FileText, RotateCcw, X } from "lucide-react-native";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "@/components/text";
 import { useTranslations } from "use-intl";
 import { useColor } from "@/lib/brand";
 import { useErrorText, useFieldError } from "@/lib/errors";
 import { useMe, useSaveTodo, type TodoInput } from "@/lib/queries";
 import type { JobFile, Person } from "@/lib/types";
 import { useAttachments } from "@/lib/uploads";
-import { AttachButton, AttachmentStrip } from "./attachments";
+import { AttachButton, UploadList } from "./attachments";
 import { Avatar, personName } from "./avatars";
 import { Button } from "./button";
 import { DateField } from "./date-field";
 import { Field } from "./field";
+import { FormScroll } from "./form-scroll";
 import { ErrorText } from "./screen";
+import { cardShadow } from "@/lib/surface";
 
 export type TodoFormValues = {
   title: string;
@@ -78,71 +81,79 @@ export function TodoForm({
   const titleError = fieldError(save.error, "title");
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
-      <ScrollView contentContainerClassName="gap-section px-gutter pb-section pt-stack-loose" keyboardShouldPersistTaps="handled">
-        <View className="gap-stack-loose">
+    <FormScroll contentContainerClassName="gap-section px-gutter pb-section pt-stack-loose">
+      <View className="gap-stack-loose">
+        <Field
+          label={t("jobs.todos.todoTitle")}
+          value={values.title}
+          onChangeText={(title) => set("title", title)}
+          placeholder={t("jobs.todos.todoPlaceholder")}
+          error={titleError}
+          autoFocus={"listId" in target}
+          returnKeyType="next"
+        />
+        <View className="gap-1.5">
           <Field
-            label={t("jobs.todos.todoTitle")}
-            value={values.title}
-            onChangeText={(title) => set("title", title)}
-            placeholder={t("jobs.todos.todoPlaceholder")}
-            error={titleError}
-            autoFocus={"listId" in target}
-            returnKeyType="next"
+            label={t("jobs.todos.notes")}
+            value={values.notes}
+            onChangeText={(notes) => set("notes", notes)}
+            placeholder={t("jobs.todos.notesPlaceholder")}
+            error={fieldError(save.error, "notes")}
+            multiline
+            textAlignVertical="top"
+            className="min-h-28 rounded-lg border border-input bg-field px-4 py-3 text-body text-foreground"
           />
+          {notesFormatted ? <Text className="text-footnote text-muted-foreground">{t("mobile.job.notesFormatted")}</Text> : null}
+        </View>
+        <DateField
+          label={t("jobs.todos.startsOn")}
+          value={values.startsOn}
+          // A due day left before the new start would be refused; it goes.
+          onChange={(day) =>
+            setValues((current) => ({
+              ...current,
+              startsOn: day,
+              dueOn: day && current.dueOn && current.dueOn < day ? null : current.dueOn,
+            }))
+          }
+          formatLocale={me?.company.formatLocale ?? "en-NZ"}
+        />
+        <DateField
+          label={t("jobs.todos.dueOn")}
+          value={values.dueOn}
+          min={values.startsOn}
+          onChange={(day) => set("dueOn", day)}
+          formatLocale={me?.company.formatLocale ?? "en-NZ"}
+        />
+        <ErrorText>{fieldError(save.error, "dueOn") ?? fieldError(save.error, "startsOn")}</ErrorText>
+        <PeoplePicker members={members} selected={values.assigneeIds} onChange={(ids) => set("assigneeIds", ids)} />
+        {canAttach || files.length ? (
           <View className="gap-1.5">
-            <Field
-              label={t("jobs.todos.notes")}
-              value={values.notes}
-              onChangeText={(notes) => set("notes", notes)}
-              placeholder={t("jobs.todos.notesPlaceholder")}
-              error={fieldError(save.error, "notes")}
-              multiline
-              textAlignVertical="top"
-              className="min-h-28 rounded-xl border border-input bg-field px-4 py-3 text-body text-foreground"
-            />
-            {notesFormatted ? <Text className="text-footnote text-muted-foreground">{t("mobile.job.notesFormatted")}</Text> : null}
-          </View>
-          <DateField
-            label={t("jobs.todos.startsOn")}
-            value={values.startsOn}
-            onChange={(day) => set("startsOn", day)}
-            formatLocale={me?.company.formatLocale ?? "en-NZ"}
-          />
-          <DateField
-            label={t("jobs.todos.dueOn")}
-            value={values.dueOn}
-            onChange={(day) => set("dueOn", day)}
-            formatLocale={me?.company.formatLocale ?? "en-NZ"}
-          />
-          <ErrorText>{fieldError(save.error, "dueOn") ?? fieldError(save.error, "startsOn")}</ErrorText>
-          <Assignees members={members} selected={values.assigneeIds} onChange={(ids) => set("assigneeIds", ids)} />
-          {canAttach || files.length ? (
-            <View className="gap-1.5">
-              <View className="flex-row items-center justify-between">
-                <Text className="text-footnote font-medium text-foreground">{t("mobile.todoFiles.title")}</Text>
-                {canAttach ? <AttachButton onPicked={(picked) => void attachments.add(picked)} /> : null}
-              </View>
-              <CurrentFiles
-                files={files}
-                removed={removed}
-                onToggle={(id) => setRemoved((current) => (current.includes(id) ? current.filter((other) => other !== id) : [...current, id]))}
-              />
-              <AttachmentStrip items={attachments.items} onRemove={attachments.remove} onRetry={(key) => void attachments.retry(key)} />
+            <View className="flex-row items-center justify-between">
+              <Text className="text-footnote font-medium text-foreground">{t("mobile.todoFiles.title")}</Text>
+              {canAttach ? <AttachButton onPicked={(picked) => void attachments.add(picked)} /> : null}
             </View>
-          ) : null}
-        </View>
-        <View className="gap-stack">
-          {save.error && !titleError ? <ErrorText>{errorText(save.error)}</ErrorText> : null}
-          <Button label={submitLabel} busy={save.isPending || attachments.busy} disabled={!values.title.trim()} onPress={submit} />
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+            <CurrentFiles
+              files={files}
+              removed={removed}
+              onToggle={(id) =>
+                setRemoved((current) => (current.includes(id) ? current.filter((other) => other !== id) : [...current, id]))
+              }
+            />
+            <UploadList items={attachments.items} onRemove={attachments.remove} onRetry={(key) => void attachments.retry(key)} />
+          </View>
+        ) : null}
+      </View>
+      <View className="gap-stack">
+        {save.error && !titleError ? <ErrorText>{errorText(save.error)}</ErrorText> : null}
+        <Button label={submitLabel} busy={save.isPending || attachments.busy} disabled={!values.title.trim()} onPress={submit} />
+      </View>
+    </FormScroll>
   );
 }
 
 /** The files already on the to-do: each can be marked to come off, and kept again until the form is saved. */
-function CurrentFiles({ files, removed, onToggle }: { files: JobFile[]; removed: string[]; onToggle: (id: string) => void }) {
+export function CurrentFiles({ files, removed, onToggle }: { files: JobFile[]; removed: string[]; onToggle: (id: string) => void }) {
   const t = useTranslations("mobile");
   const muted = useColor("muted-foreground");
   // Over the file, where the scrim makes white the one colour that always reads.
@@ -181,18 +192,28 @@ function CurrentFiles({ files, removed, onToggle }: { files: JobFile[]; removed:
   );
 }
 
-/** The job's people, ticked or not — the server cuts anybody else off anyway. */
-function Assignees({ members, selected, onChange }: { members: Person[]; selected: string[]; onChange: (ids: string[]) => void }) {
+/** The job's people, ticked or not — the server cuts anybody else off anyway. A to-do's assignees, an event's people. */
+export function PeoplePicker({
+  members,
+  selected,
+  onChange,
+  label,
+}: {
+  members: Person[];
+  selected: string[];
+  onChange: (ids: string[]) => void;
+  label?: string;
+}) {
   const t = useTranslations("jobs.todos");
   const tick = useColor("primary");
 
   return (
     <View className="gap-1.5">
-      <Text className="text-footnote font-medium text-foreground">{t("assignees")}</Text>
+      <Text className="text-footnote font-medium text-foreground">{label ?? t("assignees")}</Text>
       {members.length === 0 ? (
         <Text className="text-callout text-muted-foreground">{t("nobodyOnJob")}</Text>
       ) : (
-        <View className="overflow-hidden rounded-xl border border-border bg-card">
+        <View className="overflow-hidden rounded-xl border border-muted bg-card" style={cardShadow}>
           {members.map((person, index) => {
             const on = selected.includes(person.id);
             return (

@@ -1,10 +1,11 @@
 import { checker, paint, type Painter } from "./pixel";
 
 /**
- * Nodo CRM's mark, in the landing's own pixels: the Sky Tower on a 32 × 32
- * grid, white against the hero's afternoon sky, the sun beside it and the
- * green of the hills at its foot. It is the page's drawing cut down to the one
- * thing that still reads at the size of a browser tab.
+ * The landing's mark, in its own pixels: the Sky Tower on a 32 × 32 grid,
+ * white against the hero's afternoon sky, the sun beside it and the green of
+ * the hills at its foot — the page's drawing cut down to one small square, for
+ * the share image (`app/og`). The product's own mark, on the favicon and the
+ * app, is the N of nodes in `@nodo/tokens/mark`.
  */
 
 export const MARK_SIZE = 32;

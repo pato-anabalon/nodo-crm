@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, CheckSquare, ChevronLeft, ChevronRight, Flag, List, Plus } from "lucide-react";
+import { CalendarDays, CheckSquare, ChevronLeft, ChevronRight, Flag, List, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { JobHeader } from "@/modules/jobs/job-header";
 import { can } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -82,54 +83,59 @@ export default async function SchedulePage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <Button asChild variant="ghost" size="icon" className="shrink-0">
-            <Link href={`/jobs/${job.id}`} aria-label={t("backToJob", { name: job.name })}>
-              <ArrowLeft className="size-4" />
-            </Link>
-          </Button>
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-            <p className="truncate text-sm text-muted-foreground">{job.name}</p>
-          </div>
-        </div>
-        {canCreate ? (
-          <Button asChild>
-            <Link href={`${base}/new`}>
-              <Plus className="size-4" />
-              {t("newEvent")}
-            </Link>
-          </Button>
-        ) : null}
-      </div>
+      <JobHeader
+        job={job}
+        title={t("title")}
+        trail={[{ label: t("title") }]}
+        actions={
+          canCreate ? (
+            <Button asChild>
+              <Link href={`${base}/new`}>
+                <Plus className="size-4" />
+                {t("newEvent")}
+              </Link>
+            </Button>
+          ) : null
+        }
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1">
-          <Button asChild variant="outline" size="icon" aria-label={t("earlier")}>
-            <Link href={href({ from: addDays(from, -span) })}>
+        {/* One control, as the timesheets' week is drawn: the window between
+            its arrows, and "today" beside it. */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex h-10 items-stretch overflow-hidden rounded-lg border bg-card">
+            <Link
+              href={href({ from: addDays(from, -span) })}
+              aria-label={t("earlier")}
+              className="flex size-10 shrink-0 items-center justify-center border-r text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
               <ChevronLeft className="size-4" />
             </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href={href({})}>{t("today")}</Link>
-          </Button>
-          <Button asChild variant="outline" size="icon" aria-label={t("later")}>
-            <Link href={href({ from: addDays(from, span) })}>
+            <p className="flex min-w-44 items-center justify-center gap-2 px-3 text-sm font-medium tabular-nums">
+              <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
+              {range}
+            </p>
+            <Link
+              href={href({ from: addDays(from, span) })}
+              aria-label={t("later")}
+              className="flex size-10 shrink-0 items-center justify-center border-l text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
               <ChevronRight className="size-4" />
             </Link>
+          </div>
+          <Button asChild variant="outline">
+            <Link href={href({})}>{t("today")}</Link>
           </Button>
-          <span className="ml-2 text-sm font-medium">{range}</span>
         </div>
-        <nav aria-label={t("viewLabel")} className="flex rounded-lg border p-0.5 text-sm">
+        <nav aria-label={t("viewLabel")} className="inline-flex h-9 items-center rounded-lg bg-muted p-[3px] text-sm">
           {(["calendar", "agenda"] as const).map((option) => (
             <Link
               key={option}
               href={href({ view: option, from: query.from ? anchor : undefined })}
               aria-current={view === option ? "page" : undefined}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-muted-foreground",
-                view === option && "bg-muted font-medium text-foreground",
+                "inline-flex h-full items-center gap-1.5 rounded-md px-3 font-medium text-muted-foreground transition-colors hover:text-foreground",
+                view === option && "bg-card text-foreground shadow-sm",
               )}
             >
               {option === "calendar" ? <CalendarDays className="size-4" /> : <List className="size-4" />}
@@ -155,28 +161,28 @@ export default async function SchedulePage({
           </div>
         </div>
       ) : agendaDays.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm italic text-muted-foreground">
+        <p className="rounded-2xl border border-dashed p-8 text-center text-sm italic text-muted-foreground">
           {t("agendaEmpty", { range })}
         </p>
       ) : (
         <ol className="space-y-6">
           {agendaDays.map((day) => (
             <li key={day} className="space-y-2">
-              <h2 className={cn("text-sm font-semibold", day === today && "text-primary")}>
+              <h2 className={cn("text-label text-muted-foreground", day === today && "text-[var(--brand-ink)]")}>
                 {f.longDay(day)}
                 {day === today ? ` · ${t("today")}` : null}
               </h2>
-              <ul className="divide-y rounded-xl border bg-card">
+              <ul className="divide-y overflow-hidden rounded-2xl border border-muted bg-card shadow-card dark:border-border">
                 {(agenda.get(day) ?? []).map((event) => (
                   <li key={event.id}>
-                    <Link href={`${base}/${event.id}`} className="flex items-start gap-3 p-3 hover:bg-accent/40">
+                    <Link href={`${base}/${event.id}`} className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-panel">
                       {event.isMilestone ? (
-                        <Flag className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                        <Flag className="mt-0.5 size-4 shrink-0 text-warning" />
                       ) : (
                         <CalendarDays className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                       )}
                       <span className="min-w-0 flex-1">
-                        <span className="block font-medium">{event.title}</span>
+                        <span className="block font-semibold">{event.title}</span>
                         <span className="block text-xs text-muted-foreground">
                           {event.allDay && dayKey(event.startsOn) === dayKey(event.endsOn) ? t("allDay") : eventWhen(event, f)}
                           {event._count.comments > 0 ? ` · ${t("commentCount", { count: event._count.comments })}` : null}
@@ -188,7 +194,7 @@ export default async function SchedulePage({
                 ))}
                 {(dueByDay.get(day) ?? []).map((todo) => (
                   <li key={todo.id}>
-                    <Link href={`/jobs/${job.id}/todos/${todo.id}`} className="flex items-start gap-3 p-3 hover:bg-accent/40">
+                    <Link href={`/jobs/${job.id}/todos/${todo.id}`} className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-panel">
                       <CheckSquare className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1">
                         <span className="block">{todo.title}</span>

@@ -38,6 +38,7 @@ import {
   quoteDocumentInclude,
 } from "@/modules/portal/service";
 import { bundleFrom } from "@/modules/quotes/service";
+import { FONT_FAMILY } from "@nodo/tokens/typography";
 import { ensureFontsRegistered } from "./fonts";
 import { readLinks } from "@/modules/settings/review-platforms";
 import {
@@ -73,11 +74,11 @@ const styles = StyleSheet.create({
     paddingTop: 48,
     paddingBottom: 56,
     paddingHorizontal: 48,
-    fontFamily: "Geist",
+    fontFamily: FONT_FAMILY,
     fontSize: 10,
     lineHeight: 1.4,
     color: FOREGROUND,
-    // Geist's "fi"/"fl" pair is one glyph in the font's own ligature table,
+    // The "fi"/"fl" pair is one glyph in the font's own ligature table,
     // and PDFKit's text extraction doesn't map it back to two characters —
     // "waterproofing" came back "waterproofng". Off is what keeps every
     // letter its own glyph; it reads identically; it just no longer drops one.
@@ -107,7 +108,7 @@ const styles = StyleSheet.create({
   pdfLogo: { width: "50%", alignSelf: "flex-start", objectFit: "contain" },
   logoInitials: {
     fontSize: 24,
-    fontFamily: "Geist",
+    fontFamily: FONT_FAMILY,
     fontWeight: "bold",
     color: "#ffffff",
   },
@@ -115,7 +116,7 @@ const styles = StyleSheet.create({
   metaBlock: { marginBottom: 8, alignItems: "flex-end" },
   label: {
     fontSize: 8,
-    fontFamily: "Geist",
+    fontFamily: FONT_FAMILY,
     fontWeight: "bold",
     letterSpacing: 0.5,
   },
@@ -129,11 +130,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#f9fafb",
     padding: 10,
   },
-  strong: { fontFamily: "Geist", fontWeight: "bold" },
+  strong: { fontFamily: FONT_FAMILY, fontWeight: "bold" },
   fieldSpacer: { marginTop: 6 },
   title: {
     fontSize: 20,
-    fontFamily: "Geist",
+    fontFamily: FONT_FAMILY,
     fontWeight: "bold",
     lineHeight: 1.3,
     marginBottom: 12,
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
   sectionBody: { flex: 1, padding: 12, color: "#000000" },
   sectionTitle: {
     fontSize: 12,
-    fontFamily: "Geist",
+    fontFamily: FONT_FAMILY,
     fontWeight: "bold",
     marginBottom: 6,
   },
@@ -168,7 +169,7 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     padding: 12,
   },
-  sectionPrice: { fontSize: 12, fontFamily: "Geist", fontWeight: "bold" },
+  sectionPrice: { fontSize: 12, fontFamily: FONT_FAMILY, fontWeight: "bold" },
   sectionPriceWas: {
     fontSize: 8,
     color: MUTED,
@@ -203,12 +204,12 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingTop: 4,
   },
-  grandTotalLabel: { fontFamily: "Geist", fontWeight: "bold", fontSize: 11 },
-  grandTotalValue: { fontFamily: "Geist", fontWeight: "bold", fontSize: 11 },
+  grandTotalLabel: { fontFamily: FONT_FAMILY, fontWeight: "bold", fontSize: 11 },
+  grandTotalValue: { fontFamily: FONT_FAMILY, fontWeight: "bold", fontSize: 11 },
   block: { marginTop: 18 },
   blockTitle: {
     fontSize: 11,
-    fontFamily: "Geist",
+    fontFamily: FONT_FAMILY,
     fontWeight: "bold",
     marginBottom: 6,
   },
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
   reviewBody: { color: MUTED, marginBottom: 4 },
   reviewAuthor: { fontStyle: "italic" },
   reviewLinks: { flexDirection: "row", flexWrap: "wrap", marginTop: 6 },
-  // Text, not an arrow glyph after it: a symbol outside what Geist covers
+  // Text, not an arrow glyph after it: a symbol outside what the font covers
   // comes out as the wrong one.
   reviewLink: {
     marginRight: 18,

@@ -1,5 +1,5 @@
 import { fromDayKey, toDayKey } from "../days";
-import { htmlToPlainText, isFormatted, tickInLists, tickTodo } from "../todos";
+import { htmlToPlainText, inOrder, isFormatted, tickInLists, tickTodo } from "../todos";
 import type { TodoDetail, TodoList, TodoRow } from "../types";
 
 const row = (id: string, position: number, done = false): TodoRow => ({
@@ -69,4 +69,25 @@ it("reads and writes a picked day from its local fields, never across midnight",
   const late = new Date(2026, 10, 30, 23, 59);
   expect(toDayKey(late)).toBe("2026-11-30");
   expect(toDayKey(fromDayKey("2026-01-05"))).toBe("2026-01-05");
+});
+
+describe("an order dropped, before the server answers", () => {
+  it("puts the rows in the order given and renumbers their positions", () => {
+    const moved = inOrder(lists[0].open, ["c", "a", "b"]);
+    expect(moved.map((todo) => [todo.id, todo.position])).toEqual([["c", 0], ["a", 1], ["b", 2]]);
+  });
+
+  it("leaves rows the order doesn't name at the end", () => {
+    expect(inOrder(lists[0].open, ["b"]).map((todo) => todo.id)).toEqual(["b", "a", "c"]);
+  });
+
+  it("orders lists, which carry no position, by id alone", () => {
+    expect(inOrder(lists, ["l2", "l1"]).map((list) => list.id)).toEqual(["l2", "l1"]);
+  });
+
+  it("keeps a reopened to-do's place among the reordered ones", () => {
+    const [prep] = tickInLists([{ ...lists[0], open: inOrder(lists[0].open, ["c", "a", "b"]) }], "a", true, now);
+    const [back] = tickInLists([prep], "a", false, now);
+    expect(back.open.map((todo) => todo.id)).toEqual(["c", "a", "b"]);
+  });
 });

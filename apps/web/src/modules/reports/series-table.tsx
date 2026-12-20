@@ -30,9 +30,9 @@ export function SeriesTable({ points, format }: { points: SeriesPoint[]; format:
       </Button>
 
       {open ? (
-        <div className="max-h-64 overflow-auto rounded-md border">
+        <div className="max-h-64 overflow-auto rounded-lg border">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-muted/60">
+            <thead className="sticky top-0 bg-card text-muted-foreground shadow-[inset_0_-1px_0_var(--border)]">
               <tr>
                 <th className="px-3 py-2 text-left font-medium">{t("tableDate")}</th>
                 <th className="px-3 py-2 text-right font-medium">{t("seriesTotal")}</th>

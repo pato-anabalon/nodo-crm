@@ -32,8 +32,8 @@ export function CalendarGrid({
   addLabel: (day: string) => string;
 }) {
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
-      <div className="grid grid-cols-7 border-b bg-muted/50 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+    <div className="overflow-hidden rounded-2xl border border-muted bg-card shadow-card dark:border-border">
+      <div className="grid grid-cols-7 border-b bg-panel text-center text-label text-muted-foreground">
         {weekdayLabels.map((label) => (
           <div key={label} className="py-2">
             {label}
@@ -74,7 +74,7 @@ export function CalendarGrid({
                   key={day}
                   href={newEventHref(day)}
                   aria-label={addLabel(day)}
-                  className={cn("min-h-24 border-r last:border-r-0 hover:bg-accent/30", d >= 5 && "bg-muted")}
+                  className={cn("min-h-24 border-r last:border-r-0 hover:bg-panel", d >= 5 && "bg-panel/60")}
                   style={{ gridColumn: d + 1, gridRow: `1 / span ${lanes + 2}` }}
                 >
                   {cell}
@@ -105,7 +105,7 @@ export function CalendarGrid({
                 )}
                 style={{ gridColumn: `${segment.column} / span ${segment.span}`, gridRow: segment.lane + 2 }}
               >
-                {segment.item.kind === "milestone" ? <Flag className="size-3 shrink-0 text-amber-600" /> : null}
+                {segment.item.kind === "milestone" ? <Flag className="size-3 shrink-0 text-warning" /> : null}
                 {segment.item.kind === "todo" ? <CheckSquare className="size-3 shrink-0 text-muted-foreground" /> : null}
                 {segment.item.time ? <span className="shrink-0 font-medium tabular-nums">{segment.item.time}</span> : null}
                 <span className="truncate">{segment.item.title}</span>

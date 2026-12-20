@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Public_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
-const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+// `tokens.css` points Tailwind's `font-sans` at this variable.
+const publicSans = Public_Sans({ variable: "--font-public-sans", subsets: ["latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("marketing");
@@ -23,7 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       {/* Browser extensions add attributes to <body> before React hydrates —
           ColorZilla's `cz-shortcut-listen` is the usual one. `suppressHydrationWarning`
           only reaches one level deep, so having it on <html> doesn't cover this. */}
-      <body className={`${geist.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className={`${publicSans.variable} font-sans antialiased`} suppressHydrationWarning>
         <ThemeProvider>
           <NextIntlClientProvider>
             {children}

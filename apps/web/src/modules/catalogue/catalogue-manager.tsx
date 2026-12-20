@@ -58,7 +58,7 @@ export function CatalogueManager({
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{t("list")}</CardTitle>
+          <CardTitle>{t("list")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           {items.length === 0 ? (
@@ -86,7 +86,7 @@ export function CatalogueManager({
                     <p className="flex flex-wrap items-center gap-2 font-medium">
                       {item.name}
                       {!item.active ? (
-                        <Badge variant="secondary">{t("retiredBadge")}</Badge>
+                        <Badge variant="neutral">{t("retiredBadge")}</Badge>
                       ) : null}
                     </p>
                     {item.description ? (
@@ -237,7 +237,7 @@ function ItemForm({
     <form ref={formRef} action={formAction}>
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{title}</CardTitle>
+          <CardTitle>{title}</CardTitle>
         </CardHeader>
         <CardContent>{body}</CardContent>
       </Card>

@@ -61,7 +61,7 @@ export function TemplateManager({ templates, canEdit }: { templates: TemplateRow
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t("list")}</CardTitle>
+        <CardTitle>{t("list")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {templates.map((template) =>

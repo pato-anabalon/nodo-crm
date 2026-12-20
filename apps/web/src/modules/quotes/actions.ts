@@ -32,6 +32,8 @@ import {
 } from "./attachments";
 import { sendQuoteEmail } from "./email";
 import { nextFollowUp, type ManualFollowUp } from "./follow-up";
+import { reviewRequestState } from "./review-request";
+import { leaveLinks } from "@/modules/settings/review-platforms";
 import { quoteRanOut } from "@/modules/portal/share";
 import { sendToCustomer } from "@/modules/email-templates/customer-send";
 
@@ -246,6 +248,46 @@ export async function sendFollowUpAction(id: string, kind: ManualFollowUp): Prom
 
   revalidatePath(`/quotes/${id}`);
   return { message: t("followUps.sent") };
+}
+
+/**
+ * Asking an accepted customer for a review now, rather than on the sweep's
+ * calendar.
+ *
+ * Checked again here rather than trusted from the card: two people pressing at
+ * once, or a page left open while the sweep sent it, find it already gone. The
+ * same `QuoteEmail` row the sweep reads is what `sendToCustomer` writes, so
+ * one sent by hand never goes out again on its own.
+ */
+export async function sendReviewRequestAction(id: string): Promise<QuoteActionState> {
+  const ctx = await requirePermission("quotes.send");
+  const t = await getTranslations("quotes");
+
+  const quote = await getQuote(ctx, id);
+  if (!quote) return { error: t("notFound") };
+
+  const platforms = await ctx.db.reviewLink.findMany({
+    select: { source: true, label: true, readUrl: true, leaveUrl: true },
+  });
+  const state = reviewRequestState(quote, leaveLinks(platforms).length > 0);
+  if (state?.kind !== "ready") {
+    return {
+      error: t(
+        state?.kind === "sent"
+          ? "reviewRequest.errors.alreadySent"
+          : state?.kind === "noLinks"
+            ? "reviewRequest.errors.noLinks"
+            : "reviewRequest.errors.notAccepted",
+      ),
+    };
+  }
+
+  if (!(await sendToCustomer(id, EmailTemplateKind.REVIEW_REQUEST, { byHand: true }))) {
+    return { error: t("reviewRequest.errors.failed") };
+  }
+
+  revalidatePath(`/quotes/${id}`);
+  return { message: t("reviewRequest.sent") };
 }
 
 /** A send that reached some recipients and not others says both. */

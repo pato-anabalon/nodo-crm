@@ -26,8 +26,12 @@ export async function Delta({
 
   return (
     <span className="text-xs text-muted-foreground">
-      <span aria-hidden>{arrow} </span>
-      <span className="tabular-nums">{t("changeValue", { change: Math.abs(change) })}</span>{" "}
+      {/* The kit's change chip, in the neutral badge's colours for the
+          reason above. */}
+      <span className="mr-1.5 inline-flex items-center gap-1 rounded-sm bg-muted px-1.5 py-0.5 font-medium text-secondary-foreground tabular-nums">
+        <span aria-hidden>{arrow}</span>
+        {t("changeValue", { change: Math.abs(change) })}
+      </span>
       {t("versus", { period: previousLabel })}
     </span>
   );

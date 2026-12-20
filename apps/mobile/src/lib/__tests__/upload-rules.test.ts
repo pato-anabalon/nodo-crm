@@ -1,4 +1,4 @@
-import { blobPut, mediaName, pickedKind, planPhoto, storeIdOf, thumbnailName, thumbnailSize } from "../upload-rules";
+import { blobPut, mediaName, pickedKind, planPhoto, storeIdOf, thumbnailName, thumbnailSize, uploadSummary } from "../upload-rules";
 
 const MB = 1024 * 1024;
 const photo = (name: string, size: number, width = 4032, height = 3024) => ({
@@ -97,5 +97,23 @@ describe("blobPut", () => {
       "x-content-length": "1234",
       "x-add-random-suffix": "1",
     });
+  });
+});
+
+describe("where a batch of uploads stands", () => {
+  const up = (progress: number) => ({ status: "uploading" as const, progress });
+  const done = { status: "done" as const, progress: 1 };
+  const failed = { status: "failed" as const, progress: 0.4 };
+
+  it("counts what is up, what failed and what is still going", () => {
+    expect(uploadSummary([done, up(0.5), failed, up(0)])).toMatchObject({ total: 4, done: 1, failed: 1, uploading: 2 });
+  });
+
+  it("averages the files still in the batch, leaving a failed one out", () => {
+    expect(uploadSummary([done, up(0.5), failed]).fraction).toBe(0.75);
+  });
+
+  it("reads nothing as nothing", () => {
+    expect(uploadSummary([])).toEqual({ total: 0, done: 0, failed: 0, uploading: 0, fraction: 0 });
   });
 });

@@ -39,7 +39,7 @@ export function ReviewsManager({
 
   return (
     <div className="space-y-6">
-      <p className="rounded-md bg-muted/50 p-3 text-xs text-muted-foreground">{t("whyManual")}</p>
+      <p className="rounded-lg bg-panel p-3 text-xs text-muted-foreground">{t("whyManual")}</p>
 
       {canManage && !adding && !editing ? (
         <Button onClick={() => setAdding(true)}>
@@ -63,12 +63,12 @@ export function ReviewsManager({
       ) : (
         <ul className="space-y-3">
           {reviews.map((review) => (
-            <li key={review.id} className="space-y-2 rounded-lg border bg-background p-4">
+            <li key={review.id} className="space-y-2 rounded-xl border bg-card p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Stars rating={review.rating} />
                 <span className="text-sm font-medium">{review.author}</span>
-                <Badge variant="secondary">{t(`sources.${review.source}`)}</Badge>
-                {!review.featured ? <Badge variant="outline">—</Badge> : null}
+                <Badge variant="info">{t(`sources.${review.source}`)}</Badge>
+                {!review.featured ? <Badge variant="neutral">—</Badge> : null}
 
                 {canManage ? (
                   <span className="ml-auto flex gap-1">
@@ -136,7 +136,7 @@ function ReviewForm({ review, onDone }: { review: ReviewRow | null; onDone: () =
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{review ? t("edit") : t("add")}</CardTitle>
+        <CardTitle>{review ? t("edit") : t("add")}</CardTitle>
       </CardHeader>
       <CardContent>
         <form action={formAction} className="space-y-4">

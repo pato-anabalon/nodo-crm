@@ -20,7 +20,7 @@ export default async function RegistroPage({ searchParams }: { searchParams: Pro
 
       <main className="relative mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-6 px-6 py-12">
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("signUpTitle")}</h1>
+          <h1 className="text-title-2">{t("signUpTitle")}</h1>
           <p className="text-sm text-muted-foreground">{t("signUpSubtitle")}</p>
         </div>
 

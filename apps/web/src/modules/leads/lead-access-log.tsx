@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { LeadAccessKind } from "@/generated/prisma/enums";
 import { formatDateTime } from "@/lib/format";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LOGGED_FIELDS } from "./access-log";
 
 export type AccessLogEntry = {
@@ -33,35 +34,39 @@ export async function LeadAccessLogList({
     (LOGGED_FIELDS as readonly string[]).includes(field) ? t(`fields.${field}`) : field;
 
   return (
-    <section className="space-y-3">
-      <div className="space-y-1">
-        <h2 className="text-base font-semibold">{t("title")}</h2>
+    <Card>
+      <CardHeader className="gap-1">
+        <CardTitle>{t("title")}</CardTitle>
         <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
-      </div>
-
-      {entries.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("empty")}</p>
-      ) : (
-        <ul className="divide-y rounded-lg border bg-background text-sm">
-          {entries.map((entry) => (
-            <li key={entry.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-2.5">
-              <span className="min-w-0">
-                <span className="font-medium">{entry.user.name ?? entry.user.email}</span>{" "}
-                <span className="text-muted-foreground">
-                  {entry.kind === LeadAccessKind.UPDATED
-                    ? t("updated", {
-                        fields: (entry.detail ?? "").split(",").filter(Boolean).map(fieldName).join(", "),
-                      })
-                    : t("viewed")}
+      </CardHeader>
+      <CardContent>
+        {entries.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("empty")}</p>
+        ) : (
+          <ul className="divide-y text-sm">
+            {entries.map((entry) => (
+              <li
+                key={entry.id}
+                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2.5 first:pt-0 last:pb-0"
+              >
+                <span className="min-w-0">
+                  <span className="font-medium">{entry.user.name ?? entry.user.email}</span>{" "}
+                  <span className="text-muted-foreground">
+                    {entry.kind === LeadAccessKind.UPDATED
+                      ? t("updated", {
+                          fields: (entry.detail ?? "").split(",").filter(Boolean).map(fieldName).join(", "),
+                        })
+                      : t("viewed")}
+                  </span>
                 </span>
-              </span>
-              <time dateTime={entry.createdAt.toISOString()} className="text-xs text-muted-foreground">
-                {formatDateTime(entry.createdAt, formatLocale, timezone)}
-              </time>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+                <time dateTime={entry.createdAt.toISOString()} className="text-xs text-muted-foreground">
+                  {formatDateTime(entry.createdAt, formatLocale, timezone)}
+                </time>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
   );
 }

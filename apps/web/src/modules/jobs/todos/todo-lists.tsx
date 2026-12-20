@@ -169,7 +169,7 @@ function SortableTodo({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn("rounded bg-card", isDragging && "relative z-10 opacity-70 shadow-md")}
+      className={cn("rounded bg-card", isDragging && "relative z-10 opacity-70 shadow-raised")}
     >
       <TodoLine
         item={item}
@@ -324,7 +324,7 @@ function ListHeading({ list, handle, done, total }: { list: TodoListData; handle
       {handle}
       <div className="min-w-0 flex-1">
         <h2 className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <Link href={list.href} className="text-lg font-semibold hover:underline">
+          <Link href={list.href} className="text-headline hover:underline">
             {list.name}
           </Link>
           <span className="text-sm text-muted-foreground">{t("progress", { done, total })}</span>
@@ -376,7 +376,7 @@ function SortableListCard(props: Omit<Parameters<typeof ListCard>[0], "handle">)
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn("rounded-xl border bg-card p-4 sm:p-5", isDragging && "relative z-10 shadow-lg")}
+      className={cn("rounded-2xl border border-muted bg-card shadow-card dark:border-border p-4 sm:p-5", isDragging && "relative z-10 shadow-raised")}
     >
       <ListCard
         {...props}
@@ -437,7 +437,7 @@ export function TodoListsBoard({
     return (
       <ul className="space-y-4">
         {lists.map((list) => (
-          <li key={list.id} className="rounded-xl border bg-card p-4 sm:p-5">
+          <li key={list.id} className="rounded-2xl border border-muted bg-card shadow-card dark:border-border p-4 sm:p-5">
             <ListCard list={list} canReorderTodos={false} canComplete={canComplete} onToggle={onToggle} />
           </li>
         ))}

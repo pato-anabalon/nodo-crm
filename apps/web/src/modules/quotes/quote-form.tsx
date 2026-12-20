@@ -602,7 +602,7 @@ export function QuoteForm({
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{t("form.details")}</CardTitle>
+              <CardTitle>{t("form.details")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div
@@ -707,7 +707,7 @@ export function QuoteForm({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">
+              <CardTitle>
                 {t("form.pricingMode.label")}
               </CardTitle>
             </CardHeader>
@@ -747,7 +747,7 @@ export function QuoteForm({
               already protected against. */}
           <Card className={bySections ? undefined : "hidden"}>
             <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-base">{t("form.sections")}</CardTitle>
+              <CardTitle>{t("form.sections")}</CardTitle>
               <Button
                 type="button"
                 size="sm"
@@ -1155,7 +1155,7 @@ export function QuoteForm({
 
           <Card className={bySections ? "hidden" : undefined}>
             <CardHeader className="flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-base">{t("form.lines")}</CardTitle>
+              <CardTitle>{t("form.lines")}</CardTitle>
               <Button
                 type="button"
                 size="sm"
@@ -1328,7 +1328,7 @@ export function QuoteForm({
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">
+              <CardTitle>
                 {t("form.notesSection")}
               </CardTitle>
             </CardHeader>
@@ -1398,7 +1398,7 @@ export function QuoteForm({
         <div className={after ? "space-y-6 lg:row-span-2" : "space-y-6"}>
           <Card className="lg:sticky lg:top-6">
             <CardHeader>
-              <CardTitle className="text-base">{t("form.totals")}</CardTitle>
+              <CardTitle>{t("form.totals")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -1527,7 +1527,9 @@ export function QuoteForm({
                 {taxIsInTotal(pickedTaxDisplayMode) ? (
                   <Row label={taxLabel} value={money(totals.taxAmount)} />
                 ) : null}
-                <div className="flex items-center justify-between border-t pt-2 text-base font-semibold">
+                {/* The figure the quote is for, at the size the kit gives a card's
+                    headline number. */}
+                <div className="flex items-baseline justify-between border-t pt-3 text-headline">
                   <dt>{t("form.total")}</dt>
                   <dd className="tabular-nums">{money(totals.total)}</dd>
                 </div>

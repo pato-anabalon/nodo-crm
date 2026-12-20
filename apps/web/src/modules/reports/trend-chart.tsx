@@ -412,7 +412,7 @@ export function TrendChart({ points, format }: { points: SeriesPoint[]; format: 
                 height={TOOLTIP_HEIGHT}
                 style={{ overflow: "visible" }}
               >
-                <div className="pointer-events-none rounded-md border bg-card px-3 py-2 text-2xs leading-tight shadow-md">
+                <div className="pointer-events-none rounded-lg border bg-card px-3 py-2 text-2xs leading-tight shadow-raised">
                   <p className="text-sm font-semibold tabular-nums text-foreground">
                     {formatValue(tooltip.value)}
                   </p>

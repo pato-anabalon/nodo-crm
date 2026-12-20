@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { JobHeader } from "@/modules/jobs/job-header";
 import { can } from "@/lib/auth/session";
-import { Button } from "@/components/ui/button";
 import { requireJobContext } from "@/modules/jobs/access";
 import { dayIn } from "@/modules/jobs/timeline";
 import { isDay } from "@nodo/core/jobs/schedule/calendar";
@@ -33,17 +31,7 @@ export default async function NewEventPage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={back} aria-label={t("backToSchedule")}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("newEvent")}</h1>
-          <p className="truncate text-sm text-muted-foreground">{job.name}</p>
-        </div>
-      </div>
+      <JobHeader job={job} title={t("newEvent")} trail={[{ label: t("title"), href: back }, { label: t("newEvent") }]} />
       <EventForm
         action={createEventAction.bind(null, job.id)}
         people={people}

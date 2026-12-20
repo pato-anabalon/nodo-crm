@@ -69,7 +69,7 @@ export function AcceptPanel({
     <div className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("acceptTitle")}</CardTitle>
+          <CardTitle>{t("acceptTitle")}</CardTitle>
         </CardHeader>
 
         <CardContent>
@@ -144,7 +144,7 @@ export function AcceptPanel({
       {showDecline ? (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("declineTitle")}</CardTitle>
+            <CardTitle>{t("declineTitle")}</CardTitle>
           </CardHeader>
           <CardContent>
             <form action={declineFormAction} className="space-y-3">

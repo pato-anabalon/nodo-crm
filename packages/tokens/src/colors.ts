@@ -15,80 +15,120 @@
 
 export type ColorToken = { light: string; dark?: string; utility?: true };
 
-const ink = "oklch(0.129 0.042 264.695)";
-const paper = "oklch(0.984 0.003 247.858)";
-const slate = "oklch(0.208 0.042 265.755)";
-const mist = "oklch(0.968 0.007 247.896)";
-const blue = "oklch(0.546 0.245 262.881)";
-const line = "oklch(0.929 0.013 255.508)";
+/*
+ * MasterX's palette (the Figma kit the interface is drawn from): a cool grey
+ * scale and a violet. The violet is Nodo's own colour — what shows where no
+ * company is resolved, and for a company that never chose one.
+ */
+const GRAY = {
+  25: "#fcfcfd",
+  50: "#f9fafb",
+  100: "#f3f4f6",
+  200: "#e5e7eb",
+  300: "#d1d5db",
+  400: "#9ca3af",
+  500: "#6b7280",
+  600: "#4b5563",
+  700: "#374151",
+  800: "#1f2937",
+  900: "#111827",
+} as const;
+
+export const VIOLET = {
+  25: "#fbf6fe",
+  50: "#f3e2fd",
+  100: "#ebcffc",
+  200: "#d4a1f9",
+  300: "#b270ec",
+  400: "#914adb",
+  500: "#6418c3",
+  600: "#4d11a7",
+  700: "#390c8c",
+  800: "#280771",
+  900: "#1c045d",
+} as const;
+
+const white = "#ffffff";
 const hairline = "oklch(1 0 0 / 10%)";
-const darkRing = "oklch(0.556 0 0)";
 
 /*
- * Dark is neutral grey, not slate: the light theme's greys lean blue, and
- * darkened they read as navy rather than as black. Lightness still steps
- * chrome → panel → card → raised, the same stack as in light.
+ * Dark is the kit's own dark greys — #1f2937 and #374151, the 800 and 700 of
+ * the same cool scale — so both themes lean the same blue. Lightness steps
+ * chrome → panel → card → raised, the same stack as in light; the card sits
+ * halfway between the 800 and the 700, so a field (the 700) still reads as
+ * raised on it.
  */
-const black = "oklch(0.145 0 0)";
-const coal = "oklch(0.205 0 0)";
-const graphite = "oklch(0.269 0 0)";
-const chalk = "oklch(0.985 0 0)";
+const chrome = GRAY[900];
+const slate = GRAY[800];
+const darkCard = "#2b3544";
+const raised = GRAY[700];
+const chalk = GRAY[100];
 
 export const COLORS = {
-  background: { light: "oklch(1 0 0)", dark: black, utility: true },
-  foreground: { light: ink, dark: chalk, utility: true },
-  card: { light: "oklch(1 0 0)", dark: coal, utility: true },
-  "card-foreground": { light: ink, dark: chalk, utility: true },
-  popover: { light: "oklch(1 0 0)", dark: coal, utility: true },
-  "popover-foreground": { light: ink, dark: chalk, utility: true },
-  primary: { light: blue, dark: "oklch(0.707 0.165 254.624)", utility: true },
-  "primary-foreground": { light: paper, dark: coal, utility: true },
+  background: { light: white, dark: chrome, utility: true },
+  foreground: { light: GRAY[800], dark: chalk, utility: true },
+  card: { light: white, dark: darkCard, utility: true },
+  "card-foreground": { light: GRAY[800], dark: chalk, utility: true },
+  popover: { light: white, dark: darkCard, utility: true },
+  "popover-foreground": { light: GRAY[800], dark: chalk, utility: true },
+  /* As text on the dark card the 500 reads at 2:1 and the 300 at 4.47, so
+     dark lifts to the 200 and writes on it in the scale's own darkest step. */
+  primary: { light: VIOLET[500], dark: VIOLET[200], utility: true },
+  "primary-foreground": { light: white, dark: VIOLET[900], utility: true },
   /*
    * A step below the field beside it, so a secondary button reads as a solid
-   * thing rather than as a hole in the row. It used to sit at 0.968 — all but
-   * the white of the card — with no border and no shadow to give it an edge.
+   * thing rather than as a hole in the row.
    */
-  secondary: { light: "oklch(0.92 0.014 255.5)", dark: graphite, utility: true },
-  "secondary-foreground": { light: slate, dark: chalk, utility: true },
-  muted: { light: mist, dark: graphite, utility: true },
-  "muted-foreground": { light: "oklch(0.554 0.046 257.417)", dark: "oklch(0.708 0 0)", utility: true },
-  accent: { light: mist, dark: graphite, utility: true },
-  "accent-foreground": { light: slate, dark: chalk, utility: true },
-  destructive: { light: "oklch(0.577 0.245 27.325)", dark: "oklch(0.704 0.191 22.216)", utility: true },
-  "destructive-foreground": { light: paper, dark: chalk, utility: true },
-  border: { light: line, dark: hairline, utility: true },
+  secondary: { light: GRAY[200], dark: raised, utility: true },
+  "secondary-foreground": { light: GRAY[800], dark: chalk, utility: true },
+  muted: { light: GRAY[100], dark: raised, utility: true },
+  /* In dark the kit's 400 reads at 4.06 on a field (the 700); a step toward
+     the 300 clears it everywhere, placeholders included. */
+  "muted-foreground": { light: GRAY[500], dark: "#aab1bc", utility: true },
+  accent: { light: GRAY[100], dark: raised, utility: true },
+  "accent-foreground": { light: GRAY[800], dark: chalk, utility: true },
+  /* The kit's 500 carries white at 3.8:1; the 600 clears it. In dark the 400
+     reads at 4.48 as text on the card, so it is the 300, and the writing on
+     it goes dark. */
+  destructive: { light: "#dc2626", dark: "#fca5a5", utility: true },
+  "destructive-foreground": { light: white, dark: slate, utility: true },
+  /* A destructive button's fill is not that text. The 300 that reads as
+     writing in dark is a pale salmon under a label; a fill keeps the 600 and
+     white on it in both schemes (4.83:1), so a delete still reads as one. */
+  "destructive-fill": { light: "#dc2626", dark: "#dc2626", utility: true },
+  "destructive-fill-foreground": { light: white, dark: white, utility: true },
+  border: { light: GRAY[200], dark: hairline, utility: true },
   /*
-   * Form controls get a surface of their own, a step below the card they sit on
-   * and a step below the panel: with `transparent` they took whatever was
-   * behind them and a select on a white card was invisible. The border is
-   * darkened to match, so the control keeps a defined edge now that the fill is
-   * close to the panel it sometimes sits on directly. In dark the field sits
-   * above the card rather than below it: on a dark surface a control reads as
-   * raised, not as a hole.
+   * Form controls: white with a defined edge, as the kit draws them, so a
+   * select on a white card is still a box. In dark the field sits above the
+   * card rather than below it: on a dark surface a control reads as raised,
+   * not as a hole.
    */
-  field: { light: "oklch(0.945 0.01 255.5)", dark: graphite, utility: true },
-  input: { light: "oklch(0.87 0.015 255.5)", dark: "oklch(1 0 0 / 15%)", utility: true },
+  field: { light: white, dark: raised, utility: true },
+  input: { light: GRAY[300], dark: "oklch(1 0 0 / 15%)", utility: true },
   /*
    * The working surface behind the main pane — and only behind it. Cards, inputs
    * and menus keep `card`/`background`, so they read as sitting on top of this
-   * rather than being tinted by it. In dark, a shade above the chrome and still
-   * below the cards: the same three-layer stack, not an inversion of it.
+   * rather than being tinted by it, helped by the cards' soft shadow. In dark, a
+   * shade above the chrome and still below the cards: the same three-layer
+   * stack, not an inversion of it.
    */
-  panel: { light: "#f2f2f2", dark: "oklch(0.178 0 0)", utility: true },
-  ring: { light: blue, dark: darkRing, utility: true },
-  "chart-1": { light: "oklch(0.646 0.222 41.116)", dark: "oklch(0.488 0.243 264.376)", utility: true },
-  "chart-2": { light: "oklch(0.6 0.118 184.704)", dark: "oklch(0.696 0.17 162.48)", utility: true },
-  "chart-3": { light: "oklch(0.398 0.07 227.392)", dark: "oklch(0.769 0.188 70.08)", utility: true },
-  "chart-4": { light: "oklch(0.828 0.189 84.429)", dark: "oklch(0.627 0.265 303.9)", utility: true },
-  "chart-5": { light: "oklch(0.769 0.188 70.08)", dark: "oklch(0.645 0.246 16.439)", utility: true },
-  sidebar: { light: paper, dark: coal, utility: true },
-  "sidebar-foreground": { light: ink, dark: chalk, utility: true },
-  "sidebar-primary": { light: blue, dark: "oklch(0.488 0.243 264.376)", utility: true },
-  "sidebar-primary-foreground": { light: paper, dark: chalk, utility: true },
-  "sidebar-accent": { light: mist, dark: graphite, utility: true },
-  "sidebar-accent-foreground": { light: slate, dark: chalk, utility: true },
-  "sidebar-border": { light: line, dark: hairline, utility: true },
-  "sidebar-ring": { light: blue, dark: darkRing, utility: true },
+  panel: { light: GRAY[50], dark: slate, utility: true },
+  ring: { light: VIOLET[500], dark: VIOLET[400], utility: true },
+  /* The kit's semantic 500s; `chart-1` is replaced by the company's accent. */
+  "chart-1": { light: VIOLET[500], dark: VIOLET[300], utility: true },
+  "chart-2": { light: "#3b82f6", dark: "#60a5fa", utility: true },
+  "chart-3": { light: "#22c55e", dark: "#4ade80", utility: true },
+  "chart-4": { light: "#f59e0b", dark: "#fbbf24", utility: true },
+  "chart-5": { light: "#ef4444", dark: "#f87171", utility: true },
+  sidebar: { light: white, dark: chrome, utility: true },
+  "sidebar-foreground": { light: GRAY[700], dark: GRAY[300], utility: true },
+  "sidebar-primary": { light: VIOLET[500], dark: VIOLET[300], utility: true },
+  "sidebar-primary-foreground": { light: white, dark: VIOLET[900], utility: true },
+  "sidebar-accent": { light: GRAY[100], dark: raised, utility: true },
+  "sidebar-accent-foreground": { light: GRAY[900], dark: white, utility: true },
+  "sidebar-border": { light: GRAY[200], dark: hairline, utility: true },
+  "sidebar-ring": { light: VIOLET[500], dark: VIOLET[400], utility: true },
 
   /*
    * Quote chart colours. Independent of the brand colour on purpose: "accepted"
@@ -145,6 +185,22 @@ export const COLORS = {
   "status-accepted-text": { light: "#15803d", dark: "#4ade80" },
   "status-declined-text": { light: "#be123c", dark: "#fb7185" },
   "status-expired-text": { light: "#1f2937", dark: "#d4d4d4" },
+
+  /*
+   * The kit's soft badge: a tone written on its own palest fill ("Deal Won" in
+   * green on green-50). The kit's own 600s fall short on those fills — its
+   * "Success/600" is a lime at 3:1 — so the text is the 700, and in dark the
+   * 400 (300 for blue) on a fill of 14% of it over the card. Independent of
+   * the brand, like the statuses: green can't change meaning with a company.
+   */
+  success: { light: "#15803d", dark: "#4ade80", utility: true },
+  "success-soft": { light: "#f0fdf4", dark: "#2f4d4c", utility: true },
+  warning: { light: "#b45309", dark: "#fbbf24", utility: true },
+  "warning-soft": { light: "#fffbeb", dark: "#484840", utility: true },
+  info: { light: "#1d4ed8", dark: "#93c5fd", utility: true },
+  "info-soft": { light: "#eff6ff", dark: "#3a495e", utility: true },
+  danger: { light: "#b91c1c", dark: "#fca5a5", utility: true },
+  "danger-soft": { light: "#fef2f2", dark: "#484552", utility: true },
 
   /* The brand colour as text; `brandVars` replaces it per company. */
   "brand-ink": { light: "var(--primary)" },

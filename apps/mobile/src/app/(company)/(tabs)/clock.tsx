@@ -1,15 +1,17 @@
 import * as Crypto from "expo-crypto";
-import * as Haptics from "expo-haptics";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { CircleAlert, MapPin, X } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Alert, Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { Linking, Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { Text } from "@/components/text";
+import { CardsSkeleton } from "@/components/skeleton";
+import { useDialog } from "@/components/dialog";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "use-intl";
 import { shiftMinutes } from "@nodo/core/timeclock/pay";
 import type { Fix } from "@nodo/core/timeclock/geofence";
 import { Button } from "@/components/button";
-import { ErrorText, Failed, Loading, Screen } from "@/components/screen";
+import { ErrorText, Failed, Screen } from "@/components/screen";
 import { useColor } from "@/lib/brand";
 import { clockState, elapsedSeconds, jobsNearby, stopwatch, type Away, type ClockEntry, type ClockState, type JobNearby } from "@/lib/clock";
 import { useErrorText } from "@/lib/errors";
@@ -17,8 +19,11 @@ import { formatDayHeading, formatTime } from "@/lib/format";
 import { batteryLevel, useBackgroundPermission, useFix } from "@/lib/location";
 import { usePunchQueue, type Refusal } from "@/lib/punches";
 import { useClock, useClockConsent, useClockEntries, useMe } from "@/lib/queries";
+import { haptic } from "@/lib/haptics";
+import { usePullRefresh } from "@/lib/pull-refresh";
 import { useAuth } from "@/lib/session";
 import { trackingAvailable } from "@/lib/tracking";
+import { brandWash, cardShadow } from "@/lib/surface";
 
 /**
  * Clocking in on site and out at the end of the day. The phone decides on the
@@ -54,6 +59,17 @@ export default function Clock() {
     void client.invalidateQueries({ queryKey: [auth.company, "timeclock"] });
   }, [client, auth.company]);
   const queue = usePunchQueue(auth, me?.user.id, refresh);
+  // A punch the server turned away is felt as well as read: the phone may be in a pocket by then.
+  const refused = queue.refusal;
+  useEffect(() => {
+    if (refused) haptic("error");
+  }, [refused]);
+  // A pull sends what's waiting and asks the server again.
+  const pull = usePullRefresh(() => {
+    queue.retry();
+    // The whole clock — the shift and the week's entries — as the pull did before.
+    return client.invalidateQueries({ queryKey: [auth.company, "timeclock"] });
+  });
   const state = clockState(clock.data?.open ?? null, queue.punches, clock.data?.movement);
   const { fix, permission, ask } = useFix(focused && Boolean(clock.data?.consentAt));
   const background = useBackgroundPermission();
@@ -62,7 +78,7 @@ export default function Clock() {
   if (clock.isPending) {
     return (
       <Screen edges={["top"]}>
-        <Loading />
+        <CardsSkeleton count={3} />
       </Screen>
     );
   }
@@ -85,12 +101,12 @@ export default function Clock() {
   const now = () => new Date().toISOString();
   const startHere = async (job: JobNearby) => {
     if (!fix || state.kind === "out") return;
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic("success");
     queue.enqueue({ kind: "switch", from: state.entry, clientId: Crypto.randomUUID(), jobId: job.id, jobName: job.name, at: now(), fix, battery: await batteryLevel() });
   };
   const clockOut = async () => {
     if (state.kind === "out") return;
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    haptic("success");
     queue.enqueue({ kind: "out", entry: state.entry, at: now(), fix, battery: await batteryLevel() });
   };
 
@@ -98,7 +114,7 @@ export default function Clock() {
     <Screen edges={["top"]}>
       <ScrollView
         contentContainerClassName="gap-section px-gutter pb-section pt-stack-loose"
-        refreshControl={<RefreshControl refreshing={clock.isRefetching} onRefresh={() => (queue.retry(), refresh())} tintColor={spinner} />}
+        refreshControl={<RefreshControl {...pull} tintColor={spinner} />}
       >
         <Text accessibilityRole="header" className="text-title-1 text-foreground">
           {t("title")}
@@ -129,11 +145,11 @@ export default function Clock() {
               timeZone={timeZone}
               onClockOut={clockOut}
               onErrand={() => {
-                void Haptics.selectionAsync();
+                haptic("select");
                 queue.enqueue({ kind: "event", entry: state.entry, clientId: Crypto.randomUUID(), event: "ERRAND", at: now() });
               }}
               onTravel={() => {
-                void Haptics.selectionAsync();
+                haptic("select");
                 queue.enqueue({ kind: "travel", entry: state.entry, clientId: Crypto.randomUUID(), at: now() });
               }}
             />
@@ -148,7 +164,7 @@ export default function Clock() {
             fix={fix}
             onClockIn={async (job) => {
               if (!fix) return;
-              void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              haptic("success");
               queue.enqueue({
                 kind: "in",
                 clientId: Crypto.randomUUID(),
@@ -175,7 +191,7 @@ function Consent({ days }: { days: number }) {
   const consent = useClockConsent();
 
   return (
-    <View className="gap-stack-loose rounded-xl border border-border bg-card p-card-pad">
+    <View className="gap-stack-loose rounded-xl border border-muted bg-card p-card-pad" style={cardShadow}>
       <Text className="text-headline text-card-foreground">{t("title")}</Text>
       <View className="gap-stack">
         {(["what", "when", "who", "keep"] as const).map((point) => (
@@ -194,7 +210,7 @@ function Consent({ days }: { days: number }) {
 function LocationPermission({ denied, onAsk }: { denied: boolean; onAsk: () => Promise<void> }) {
   const t = useTranslations("mobile.clock.permission");
   return (
-    <View className="gap-stack-loose rounded-xl border border-border bg-card p-card-pad">
+    <View className="gap-stack-loose rounded-xl border border-muted bg-card p-card-pad" style={cardShadow}>
       <Text className="text-headline text-card-foreground">{t("title")}</Text>
       <Text className="text-callout text-muted-foreground">{t(denied ? "denied" : "why")}</Text>
       {/* Once refused, only the phone's settings can give it back. */}
@@ -207,7 +223,7 @@ function LocationPermission({ denied, onAsk }: { denied: boolean; onAsk: () => P
 function BackgroundPermission({ denied, onAsk }: { denied: boolean; onAsk: () => Promise<void> }) {
   const t = useTranslations("mobile.clock.background");
   return (
-    <View className="gap-stack rounded-xl border border-border bg-card p-card-pad">
+    <View className="gap-stack rounded-xl border border-muted bg-card p-card-pad" style={cardShadow}>
       <Text className="text-headline text-card-foreground">{t("title")}</Text>
       <Text className="text-callout text-muted-foreground">{t(denied ? "denied" : "why")}</Text>
       <Button label={t(denied ? "openSettings" : "allow")} onPress={() => (denied ? void Linking.openSettings() : void onAsk())} />
@@ -269,6 +285,7 @@ function ClockIn({
 function JobChoice({ job, selected, onPress }: { job: JobNearby; selected: boolean; onPress: () => void }) {
   const t = useTranslations("mobile.clock");
   const pin = useColor(selected ? "primary" : "muted-foreground");
+  const wash = brandWash(useColor("primary"));
   const distance = job.verdict && job.verdict.kind !== "no-site" ? distanceLabel(job.verdict.distanceM, t) : null;
 
   return (
@@ -276,7 +293,8 @@ function JobChoice({ job, selected, onPress }: { job: JobNearby; selected: boole
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      className={`min-h-12 flex-row items-center gap-3 rounded-xl border bg-card px-card-pad py-3 ${selected ? "border-primary" : "border-border"}`}
+      className={`min-h-12 flex-row items-center gap-3 rounded-xl border bg-card px-card-pad py-3 ${selected ? "border-primary" : "border-muted"}`}
+      style={selected ? wash : cardShadow}
     >
       <MapPin size={20} color={pin} />
       <View className="flex-1 gap-0.5">
@@ -338,11 +356,12 @@ function OnShift({
 }) {
   const t = useTranslations("mobile.clock");
   const now = useNow();
+  const { confirm } = useDialog();
 
   return (
-    <View className="gap-stack-loose rounded-xl border border-border bg-card p-card-pad">
+    <View className="gap-stack-loose rounded-xl border border-muted bg-card p-card-pad" style={cardShadow}>
       <View className="gap-1">
-        <Text className="text-label uppercase text-muted-foreground">{t("onShift")}</Text>
+        <Text className="text-label text-muted-foreground">{t("onShift")}</Text>
         <Text className="text-headline text-card-foreground">{state.jobName}</Text>
       </View>
       <Text accessibilityLabel={t("elapsedLabel")} className="text-numeric-xl text-card-foreground">
@@ -356,10 +375,15 @@ function OnShift({
         accessibilityRole="button"
         onPress={() =>
           // Ending the day is one press away from a pocket: asked once.
-          Alert.alert(t("confirmOut.title"), t("confirmOut.body", { job: state.jobName }), [
-            { text: t("confirmOut.cancel"), style: "cancel" },
-            { text: t("clockOut"), style: "destructive", onPress: () => void onClockOut() },
-          ])
+          void confirm({
+            title: t("confirmOut.title"),
+            body: t("confirmOut.body", { job: state.jobName }),
+            confirmLabel: t("clockOut"),
+            cancelLabel: t("confirmOut.cancel"),
+            destructive: true,
+          }).then((yes) => {
+            if (yes) void onClockOut();
+          })
         }
         // The card's own action, so it carries the company's colour: in the pale grey of the buttons
         // beside it, it read as switched off.
@@ -433,7 +457,7 @@ function SwitchOffer({ job, from, onSwitch }: { job: JobNearby; from: string; on
   const t = useTranslations("mobile.clock.switch");
   const [busy, setBusy] = useState(false);
   return (
-    <View className="gap-stack rounded-xl border border-primary bg-card p-card-pad">
+    <View className="gap-stack rounded-xl border border-primary bg-card p-card-pad" style={cardShadow}>
       <Text className="text-headline text-card-foreground">{t("title", { job: job.name })}</Text>
       <Text className="text-callout text-muted-foreground">{t("hint", { from })}</Text>
       <Button
@@ -465,12 +489,13 @@ function Travel({
 }) {
   const t = useTranslations("mobile.clock");
   const now = useNow();
+  const { confirm } = useDialog();
 
   return (
     <View className="gap-section">
-      <View className="gap-stack-loose rounded-xl border border-border bg-card p-card-pad">
+      <View className="gap-stack-loose rounded-xl border border-muted bg-card p-card-pad" style={cardShadow}>
         <View className="gap-1">
-          <Text className="text-label uppercase text-muted-foreground">{t("travel.title")}</Text>
+          <Text className="text-label text-muted-foreground">{t("travel.title")}</Text>
           <Text className="text-headline text-card-foreground">{t("travel.from", { job: state.fromJob })}</Text>
         </View>
         <Text accessibilityLabel={t("travel.elapsedLabel")} className="text-numeric-xl text-card-foreground">
@@ -480,19 +505,24 @@ function Travel({
         <Pressable
           accessibilityRole="button"
           onPress={() =>
-            Alert.alert(t("confirmOut.title"), t("travel.confirmBody"), [
-              { text: t("confirmOut.cancel"), style: "cancel" },
-              { text: t("clockOut"), style: "destructive", onPress: () => void onClockOut() },
-            ])
+            void confirm({
+              title: t("confirmOut.title"),
+              body: t("travel.confirmBody"),
+              confirmLabel: t("clockOut"),
+              cancelLabel: t("confirmOut.cancel"),
+              destructive: true,
+            }).then((yes) => {
+            if (yes) void onClockOut();
+          })
           }
           // Outlined, not filled: on the road the next job is the action, and its button is the coloured one.
-          className="min-h-16 items-center justify-center rounded-2xl border-2 border-border bg-card"
+          className="min-h-16 items-center justify-center rounded-2xl border-2 border-input bg-card"
         >
           <Text className="text-title-3 text-card-foreground">{t("clockOut")}</Text>
         </Pressable>
       </View>
       <View className="gap-stack">
-        <Text className="text-label uppercase text-muted-foreground">{t("travel.choose")}</Text>
+        <Text className="text-label text-muted-foreground">{t("travel.choose")}</Text>
         {children}
       </View>
     </View>
@@ -522,7 +552,7 @@ function RefusalNotice({ refusal, onDismiss }: { refusal: Refusal; onDismiss: ()
   });
 
   return (
-    <View accessibilityRole="alert" className="flex-row items-start gap-2 rounded-xl border border-destructive bg-card px-card-pad py-3">
+    <View accessibilityRole="alert" className="flex-row items-start gap-2 rounded-xl border border-destructive bg-card px-card-pad py-3" style={cardShadow}>
       <CircleAlert size={18} color={icon} />
       <Text className="flex-1 text-callout text-card-foreground">{text}</Text>
       <Pressable accessibilityRole="button" accessibilityLabel={t("dismiss")} hitSlop={8} onPress={onDismiss}>
@@ -547,8 +577,8 @@ function Week({ entries, formatLocale, timeZone }: { entries: ClockEntry[]; form
   if (days.length === 0) return null;
   return (
     <View className="gap-stack">
-      <Text className="text-label uppercase text-muted-foreground">{t("title")}</Text>
-      <View className="rounded-xl border border-border bg-card">
+      <Text className="text-label text-muted-foreground">{t("title")}</Text>
+      <View className="rounded-xl border border-muted bg-card" style={cardShadow}>
         {days.map(([day, ofDay], index) => {
           const minutes = ofDay.reduce(
             (sum, entry) => sum + (entry.clockOutAt ? shiftMinutes(new Date(entry.clockInAt), new Date(entry.clockOutAt)) : 0),

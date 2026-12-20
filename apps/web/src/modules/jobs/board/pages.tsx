@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Lock, MessageSquare, Paperclip, Pencil, Plus } from "lucide-react";
+import { Lock, MessageSquare, Paperclip, Pencil, Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { JobHeader } from "@/modules/jobs/job-header";
 import { can } from "@/lib/auth/session";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/rich-text";
 import { cn } from "@/lib/utils";
@@ -36,12 +38,11 @@ function boardWords(board: JobBoard, t: Words) {
   if (board === "CONFIDENTIAL") {
     return {
       title: t("confidential.title"),
-      back: t("confidential.backToBoard"),
       empty: t("confidential.empty"),
       emptyCanPost: t("confidential.emptyCanPost"),
     };
   }
-  return { title: t("title"), back: t("backToBoard"), empty: t("empty"), emptyCanPost: t("emptyCanPost") };
+  return { title: t("title"), empty: t("empty"), emptyCanPost: t("emptyCanPost") };
 }
 
 /** The confidential board says so wherever its posts are read or written. */
@@ -91,35 +92,31 @@ export async function BoardListPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <Button asChild variant="ghost" size="icon" className="shrink-0">
-            <Link href={`/jobs/${job.id}`} aria-label={t("backToJob", { name: job.name })}>
-              <ArrowLeft className="size-4" />
-            </Link>
-          </Button>
-          <div className="min-w-0">
-            <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-              {board === "CONFIDENTIAL" ? <Lock className="size-5 text-muted-foreground" /> : null}
-              {words.title}
-            </h1>
-            <p className="truncate text-sm text-muted-foreground">{job.name}</p>
-          </div>
-        </div>
-        {mayPost ? (
-          <Button asChild>
-            <Link href={`${base}/new`}>
-              <Plus className="size-4" />
-              {t("newPost")}
-            </Link>
-          </Button>
-        ) : null}
-      </div>
+      <JobHeader
+        job={job}
+        title={
+          <span className="flex items-center gap-2">
+            {board === "CONFIDENTIAL" ? <Lock className="size-5 text-muted-foreground" /> : null}
+            {words.title}
+          </span>
+        }
+        trail={[{ label: words.title }]}
+        actions={
+          mayPost ? (
+            <Button asChild>
+              <Link href={`${base}/new`}>
+                <Plus className="size-4" />
+                {t("newPost")}
+              </Link>
+            </Button>
+          ) : null
+        }
+      />
 
       <ConfidentialNotice board={board} />
 
       {drafts.length > 0 ? (
-        <section className="space-y-2 rounded-lg border border-dashed p-4">
+        <section className="space-y-2 rounded-2xl border border-dashed p-4">
           <h2 className="text-sm font-semibold">{t("yourDrafts", { count: drafts.length })}</h2>
           <ul className="space-y-1 text-sm">
             {drafts.map((draft) => (
@@ -145,7 +142,7 @@ export async function BoardListPage({
                 aria-current={active ? "true" : undefined}
                 className={cn(
                   "rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground",
-                  active && "border-foreground/30 bg-muted text-foreground",
+                  active && "border-primary/40 bg-primary/10 text-[var(--brand-ink)] hover:text-[var(--brand-ink)]",
                 )}
               >
                 {category ? `${category.emoji} ${name(category)}` : t("allCategories")}
@@ -156,23 +153,23 @@ export async function BoardListPage({
       ) : null}
 
       {posts.length === 0 ? (
-        <p className="rounded-lg border border-dashed p-8 text-center text-sm italic text-muted-foreground">
+        <p className="rounded-2xl border border-dashed p-8 text-center text-sm italic text-muted-foreground">
           {categoryId ? t("emptyCategory") : mayPost ? words.emptyCanPost : words.empty}
         </p>
       ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+        <ul className="divide-y overflow-hidden rounded-2xl border border-muted bg-card shadow-card dark:border-border">
           {posts.map((post) => (
             <li key={post.id}>
-              <Link href={`${base}/${post.id}`} className="flex gap-3 p-4 transition-colors hover:bg-accent/40">
+              <Link href={`${base}/${post.id}`} className="flex gap-3 p-4 transition-colors hover:bg-panel sm:px-5">
                 {post.author ? <PersonAvatar person={post.author} /> : null}
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="flex flex-wrap items-baseline gap-x-2">
-                    {post.category ? (
-                      <span className="text-xs text-muted-foreground">
-                        {post.category.emoji} {name(post.category)}
-                      </span>
-                    ) : null}
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="font-semibold">{post.title}</span>
+                    {post.category ? (
+                      <Badge variant="neutral">
+                        {post.category.emoji} {name(post.category)}
+                      </Badge>
+                    ) : null}
                   </p>
                   {post.excerpt ? <p className="line-clamp-2 text-sm text-muted-foreground">{post.excerpt}</p> : null}
                   <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
@@ -212,17 +209,11 @@ export async function NewBoardPostPage({ board, jobId }: { board: JobBoard; jobI
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={back} aria-label={boardWords(board, t).back}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("newPost")}</h1>
-          <p className="truncate text-sm text-muted-foreground">{job.name}</p>
-        </div>
-      </div>
+      <JobHeader
+        job={job}
+        title={t("newPost")}
+        trail={[{ label: boardWords(board, t).title, href: back }, { label: t("newPost") }]}
+      />
 
       <ConfidentialNotice board={board} />
 
@@ -257,32 +248,17 @@ export async function BoardPostPage({ board, jobId, postId }: { board: JobBoard;
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <div className="flex items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={base} aria-label={words.back}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <p className="truncate pt-2 text-sm text-muted-foreground">
-          <Link href={`/jobs/${job.id}`} className="hover:underline">
-            {job.name}
-          </Link>
-          {" › "}
-          <Link href={base} className="hover:underline">
-            {words.title}
-          </Link>
-        </p>
-      </div>
+      <JobHeader job={job} trail={[{ label: words.title, href: base }, { label: post.title }]} />
 
       {!post.publishedAt ? (
-        <p className="rounded-lg border border-dashed border-amber-500/50 bg-amber-500/10 px-4 py-3 text-sm">
+        <p className="rounded-2xl border border-dashed border-amber-500/50 bg-amber-500/10 px-4 py-3 text-sm">
           {t("draftNotice")}
         </p>
       ) : null}
 
       <ConfidentialNotice board={board} />
 
-      <article className="space-y-5 rounded-xl border bg-card p-5 sm:p-8">
+      <article className="space-y-5 rounded-2xl border border-muted bg-card shadow-card dark:border-border p-5 sm:p-8">
         <header className="space-y-3 text-center">
           {post.category ? (
             <p className="text-sm text-muted-foreground">
@@ -351,17 +327,15 @@ export async function EditBoardPostPage({ board, jobId, postId }: { board: JobBo
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={back} aria-label={t("backToPost")}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{post.publishedAt ? t("editPost") : t("editDraft")}</h1>
-          <p className="truncate text-sm text-muted-foreground">{job.name}</p>
-        </div>
-      </div>
+      <JobHeader
+        job={job}
+        title={post.publishedAt ? t("editPost") : t("editDraft")}
+        trail={[
+          { label: boardWords(board, t).title, href: boardPath(job.id, board) },
+          { label: post.title, href: back },
+          { label: post.publishedAt ? t("editPost") : t("editDraft") },
+        ]}
+      />
 
       <ConfidentialNotice board={board} />
 

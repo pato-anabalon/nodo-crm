@@ -41,7 +41,7 @@ export function BreakPolicyForm({
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{t("breaks")}</CardTitle>
+          <CardTitle>{t("breaks")}</CardTitle>
           <p className="text-sm text-muted-foreground">{t("breaksHint")}</p>
         </CardHeader>
         <CardContent>
@@ -82,7 +82,7 @@ export function BreakPolicyForm({
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{t("law.title")}</CardTitle>
+          <CardTitle>{t("law.title")}</CardTitle>
           <p className="text-sm text-muted-foreground">{t("law.subtitle")}</p>
         </CardHeader>
         <CardContent>

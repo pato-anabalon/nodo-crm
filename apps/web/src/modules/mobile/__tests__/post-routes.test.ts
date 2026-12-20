@@ -30,9 +30,9 @@ import { GET } from "@/app/api/m/v1/posts/[id]/route";
 import { POST } from "@/app/api/m/v1/posts/[id]/comments/route";
 
 /**
- * The Message Board from the app is read-only but for comments. A draft is
- * nobody's to read from the phone — not even its author's, who can't finish it
- * there — and commenting also takes the board's read permission, as on the web.
+ * Reading a post from the app, and commenting on it: a draft is its author's
+ * alone (`findPost` doesn't find anybody else's), takes no comments, and
+ * commenting also takes the board's read permission, as on the web.
  */
 
 const ctx = (permissions: string[]) => ({ user: { id: "u1" }, company: { id: "c1" }, permissions: new Set(permissions) });
@@ -95,11 +95,13 @@ it("holds a confidential post to the confidential board's permission, not the Me
   expect(getPost).toHaveBeenCalledWith(expect.anything(), "job-from-row", "CONFIDENTIAL", "p1");
 });
 
-it("answers 404 for a draft, even the reader's own", async () => {
-  findPost.mockResolvedValue({ ...published, authorId: "u1", publishedAt: null });
-  expect((await read()).status).toBe(404);
+it("reads the author's own draft, and takes no comments on it", async () => {
+  const draft = { ...published, authorId: "u1", publishedAt: null };
+  findPost.mockResolvedValue(draft);
+  getPost.mockResolvedValue({ ...draft, body: "<p>Half</p>", editedAt: null, createdAt: new Date(), author: null, category: null, files: [], comments: [] });
+  const { post } = await (await read()).json();
+  expect(post).toMatchObject({ draft: true, publishedAt: null, canUpdate: false });
   expect((await comment({ body: "Hi" })).status).toBe(404);
-  expect(getPost).not.toHaveBeenCalled();
   expect(createComment).not.toHaveBeenCalled();
 });
 

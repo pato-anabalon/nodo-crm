@@ -50,7 +50,7 @@ export function LeadSourceOptionsManager({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{t("title")}</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
       </CardHeader>
 

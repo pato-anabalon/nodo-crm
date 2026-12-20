@@ -107,7 +107,7 @@ export function FileDndProvider({
         {children}
         <DragOverlay dropAnimation={null}>
           {dragging ? (
-            <div className="flex w-44 items-center gap-2 rounded-lg border bg-card p-1.5 shadow-lg">
+            <div className="flex w-44 items-center gap-2 rounded-lg border bg-card p-1.5 shadow-raised">
               <span className="size-10 shrink-0 overflow-hidden rounded">
                 {dragging.thumbnailUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element -- already a small copy made at upload.

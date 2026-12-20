@@ -54,7 +54,7 @@ export function ClientCompanyForm({
     <form action={formAction}>
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">{t("title")}</CardTitle>
+          <CardTitle>{t("title")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

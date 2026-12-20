@@ -43,7 +43,7 @@ export default async function CataloguePage({
         <Button type="submit" variant="secondary">
           {tCommon("search")}
         </Button>
-        <Button asChild variant="ghost" size="sm">
+        <Button asChild variant="ghost">
           <Link href={filters.includeRetired ? "/settings/catalogue" : "/settings/catalogue?retired=1"}>
             {filters.includeRetired ? t("hideRetired") : t("showRetired")}
           </Link>

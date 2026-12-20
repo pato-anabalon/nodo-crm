@@ -52,3 +52,9 @@ apps/web/scripts/.output/
 .claude/skills/
 .taste-skill/
 .archify/
+
+# database dumps — they carry customers' data
+*.dump
+
+# the impeccable design tool's local cache
+.impeccable/

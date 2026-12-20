@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { can, requireCompanyContext } from "@/lib/auth/session";
-import { Button } from "@/components/ui/button";
+import { LinkTabs } from "@/components/ui/link-tabs";
 import { formatDate, formatQuoteNumber } from "@/lib/format";
 import { listCompanyMembers } from "@/modules/team/service";
 import { contactDisplayName } from "@/modules/contacts/identity";
@@ -34,34 +33,29 @@ export default async function TasksPage({
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-title-2">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {(["mine", "all"] as const).map((scope) => (
-          <Button
-            key={scope}
-            asChild
-            size="sm"
-            variant={filters.scope === scope ? "secondary" : "ghost"}
-          >
-            <Link href={href(scope, filters.show)}>{t(`scope.${scope}`)}</Link>
-          </Button>
-        ))}
-
-        <span className="mx-1 w-px bg-border" />
-
-        {(["open", "done"] as const).map((show) => (
-          <Button
-            key={show}
-            asChild
-            size="sm"
-            variant={filters.show === show ? "secondary" : "ghost"}
-          >
-            <Link href={href(filters.scope, show)}>{t(`show.${show}`)}</Link>
-          </Button>
-        ))}
+      {/* Two choices that don't depend on each other: what state the tasks are
+          in is the page's tabs; whose they are, a switch beside them. */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <LinkTabs
+          className="flex-1"
+          tabs={(["open", "done"] as const).map((show) => ({
+            href: href(filters.scope, show),
+            label: t(`show.${show}`),
+            active: filters.show === show,
+          }))}
+        />
+        <LinkTabs
+          variant="segmented"
+          tabs={(["mine", "all"] as const).map((scope) => ({
+            href: href(scope, filters.show),
+            label: t(`scope.${scope}`),
+            active: filters.scope === scope,
+          }))}
+        />
       </div>
 
       <TaskManager

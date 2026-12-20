@@ -50,7 +50,7 @@ export function SettingsForm({
   return (
     <Card>
       <CardHeader className="gap-1">
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         {subtitle ? <p className="text-xs text-muted-foreground">{subtitle}</p> : null}
       </CardHeader>
 

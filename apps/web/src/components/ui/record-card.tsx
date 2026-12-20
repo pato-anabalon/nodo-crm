@@ -64,7 +64,7 @@ export function RecordCard({
     <article
       data-variant={variant}
       className={cn(
-        "group/card relative rounded-2xl border bg-card transition-colors",
+        "group/card relative rounded-2xl border border-muted bg-card shadow-card transition-colors dark:border-border",
         "hover:border-foreground/25 hover:bg-muted/30 active:bg-muted/60",
         "has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring/60",
         variant === "balanced" ? "p-5" : "p-4",

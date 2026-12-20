@@ -3,6 +3,7 @@ import { Tabs } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Bell, BriefcaseBusiness, Clock, UserRound } from "lucide-react-native";
 import { useCallback } from "react";
+import { fontFor } from "@/lib/fonts";
 import { useTranslations } from "use-intl";
 import { useColor } from "@/lib/brand";
 import { clockState } from "@/lib/clock";
@@ -39,7 +40,7 @@ export default function TabsLayout() {
           tabBarActiveTintColor: active,
           tabBarInactiveTintColor: idle,
           tabBarStyle: { backgroundColor: bar, borderTopColor: line },
-          tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+          tabBarLabelStyle: { fontSize: 11, fontFamily: fontFor({ weight: 600, italic: false }) },
         }}
       >
         <Tabs.Screen

@@ -111,7 +111,7 @@ export function BrandDemo({ copy, flip = false }: { copy: RowsCopy["brand"]; fli
               </div>
             </div>
 
-            <p className="mt-6 text-2xl font-semibold tracking-tight text-zinc-950">{copy.quoteTitle}</p>
+            <p className="mt-6 text-title-2 text-zinc-950">{copy.quoteTitle}</p>
             <p className="mt-1 text-xs uppercase tracking-wide text-zinc-500">
               {copy.from} <span className="text-zinc-800">{company}</span>
             </p>

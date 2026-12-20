@@ -1,12 +1,14 @@
 import { ChevronRight } from "lucide-react-native";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { FlatList, Pressable, View } from "react-native";
+import { Text } from "@/components/text";
 import { useTranslations } from "use-intl";
 import { Button } from "@/components/button";
 import { CompanyMark } from "@/components/company-mark";
-import { Empty, Loading, Screen, Title } from "@/components/screen";
+import { AuthHeader, Empty, Loading, Screen } from "@/components/screen";
 import { useColor } from "@/lib/brand";
 import { useSession } from "@/lib/session";
 import type { CompanyChoice } from "@/lib/types";
+import { cardShadow } from "@/lib/surface";
 
 /** Where this person can work today. Each row carries the company's own mark, which is how people recognise it. */
 export default function Companies() {
@@ -17,7 +19,7 @@ export default function Companies() {
   return (
     <Screen>
       <View className="flex-1 gap-section px-gutter pt-section">
-        <Title subtitle={t("companies.subtitle")}>{t("companies.title")}</Title>
+        <AuthHeader title={t("companies.title")} subtitle={t("companies.subtitle")} />
         {state.companies === null ? (
           <Loading />
         ) : (
@@ -44,7 +46,8 @@ function CompanyRow({ company, onPress }: { company: CompanyChoice; onPress: () 
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      className="min-h-16 flex-row items-center gap-stack-loose rounded-xl border border-border bg-card px-card-pad py-stack active:opacity-80"
+      className="min-h-16 flex-row items-center gap-stack-loose rounded-xl border border-muted bg-card px-card-pad py-stack active:opacity-80"
+      style={cardShadow}
     >
       <CompanyMark company={company} />
       <Text className="flex-1 text-headline text-card-foreground" numberOfLines={2}>

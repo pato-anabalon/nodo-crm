@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { SearchInput } from "@/components/ui/search-input";
+import { Pagination } from "@/components/ui/pagination";
 import { Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { can, requireCompanyContext } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -45,7 +46,7 @@ export default async function ContactsPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <h1 className="text-title-2">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">{t("count", { count: total })}</p>
         </div>
 
@@ -60,12 +61,7 @@ export default async function ContactsPage({
       </div>
 
       <form className="flex flex-wrap gap-2">
-        <Input
-          name="q"
-          defaultValue={filters.q ?? ""}
-          placeholder={t("searchPlaceholder")}
-          className="max-w-xs"
-        />
+        <SearchInput name="q" defaultValue={filters.q ?? ""} placeholder={t("searchPlaceholder")} />
         <Button type="submit" variant="secondary">
           {tCommon("search")}
         </Button>
@@ -109,7 +105,7 @@ export default async function ContactsPage({
                   items.map((contact) => (
                     <TableRow key={contact.id}>
                       <TableCell>
-                        <Link href={`/contacts/${contact.id}`} className="font-medium hover:underline">
+                        <Link href={`/contacts/${contact.id}`} className="font-semibold hover:underline">
                           {contactDisplayName(contact)}
                         </Link>
                         {contact.position ? (
@@ -135,29 +131,14 @@ export default async function ContactsPage({
             </Table>
           </div>
       </TableCard>
-      {pageCount > 1 ? (
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">
-            {tCommon("pageOf", { page, total: pageCount })}
-          </span>
-          <div className="flex gap-2">
-            {page > 1 ? (
-              <Button asChild variant="outline" size="sm">
-                <Link href={`/contacts?page=${page - 1}${filters.q ? `&q=${encodeURIComponent(filters.q)}` : ""}`}>
-                  {tCommon("previous")}
-                </Link>
-              </Button>
-            ) : null}
-            {page < pageCount ? (
-              <Button asChild variant="outline" size="sm">
-                <Link href={`/contacts?page=${page + 1}${filters.q ? `&q=${encodeURIComponent(filters.q)}` : ""}`}>
-                  {tCommon("next")}
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        href={(n) => `/contacts?page=${n}${filters.q ? `&q=${encodeURIComponent(filters.q)}` : ""}`}
+        summary={tCommon("pageOf", { page, total: pageCount })}
+        previousLabel={tCommon("previous")}
+        nextLabel={tCommon("next")}
+      />
     </div>
   );
 }

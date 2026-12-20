@@ -5,6 +5,7 @@ import { tokensCss } from "../css";
 import { toHex } from "../hex";
 import { motionSpring, projectMomentum, reanimatedSpring, springPhysics, SPRINGS } from "../motion";
 import { colorVars, nativeTheme, palette, textStyle } from "../native";
+import { boxShadow, SHADOWS, TINTED_SHADOW } from "../shadow";
 import { nestedRadius } from "../shape";
 
 describe("hex for React Native", () => {
@@ -30,7 +31,7 @@ describe("the web's stylesheet", () => {
   const block = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf("}", css.indexOf(`${selector} {`)));
 
   it("says in dark only what differs", () => {
-    expect(block(".dark")).toContain("--panel: oklch(0.178 0 0);");
+    expect(block(".dark")).toContain("--panel: #1f2937;");
     expect(block(".dark")).not.toContain("--status-sent:");
     expect(block(":root")).toContain("--status-sent: #1d4ed8;");
   });
@@ -38,8 +39,8 @@ describe("the web's stylesheet", () => {
   it("writes each role as one class's four properties", () => {
     expect(block("@theme inline")).toContain("--text-callout: 0.875rem;");
     expect(block("@theme inline")).toContain("--text-callout--line-height: 1.25rem;");
-    expect(block("@theme inline")).toContain("--text-title-2--letter-spacing: -0.016em;");
-    expect(block("@theme inline")).toContain("--text-title-2--font-weight: 700;");
+    expect(block("@theme inline")).toContain("--text-title-2--letter-spacing: 0em;");
+    expect(block("@theme inline")).toContain("--text-title-2--font-weight: 600;");
     expect(block("@theme inline")).not.toContain("--text-callout--font-weight");
   });
 
@@ -55,12 +56,12 @@ describe("the web's stylesheet", () => {
 describe("the company's colour", () => {
   it("works the ink out against each scheme's real card", () => {
     expect(cardHex("light")).toBe("#ffffff");
-    expect(cardHex("dark")).toBe("#171717");
+    expect(cardHex("dark")).toBe("#2b3544");
 
     const orange = hexToOklch("#f97316")!;
     const vars = brandVars("#f97316", null)!;
     expect(vars.light["brand-ink"]).toBe(inkOn(orange, "#ffffff"));
-    expect(vars.dark["brand-ink"]).toBe(inkOn(orange, "#171717"));
+    expect(vars.dark["brand-ink"]).toBe(inkOn(orange, "#2b3544"));
     expect(vars.light.primary).toBe(orange.css);
     expect(vars.light["chart-1"]).toBeUndefined();
   });
@@ -83,10 +84,10 @@ describe("the app's theme", () => {
   });
 
   it("writes tracking in points, since React Native has no em", () => {
-    expect(textStyle("display")).toEqual({ fontSize: 34, lineHeight: 40, letterSpacing: -0.748, fontWeight: "700" });
+    expect(textStyle("display")).toEqual({ fontSize: 32, lineHeight: 40, letterSpacing: 0, fontWeight: "600" });
     expect(textStyle("label")).toMatchObject({ letterSpacing: 0.66, textTransform: "uppercase" });
     expect(textStyle("numeric-xl").fontVariant).toEqual(["tabular-nums"]);
-    expect(nativeTheme.fontSize.body).toEqual(["16px", { lineHeight: "24px", letterSpacing: "-0.08px" }]);
+    expect(nativeTheme.fontSize.body).toEqual(["16px", { lineHeight: "24px", letterSpacing: "0px" }]);
   });
 
   it("nests radii concentrically, never below the smallest", () => {
@@ -109,5 +110,22 @@ describe("springs", () => {
     expect(projectMomentum(1000)).toBeCloseTo(499);
     expect(projectMomentum(-1000)).toBeCloseTo(-499);
     expect(projectMomentum(0)).toBe(0);
+  });
+});
+
+describe("shadows", () => {
+  it("are one string for both apps, tinted in CSS only where the colour is a variable", () => {
+    expect(boxShadow(SHADOWS.card)).toBe("2px 4px 24px 0px #0000000d");
+    expect(boxShadow(TINTED_SHADOW, "#6418c3")).toBe("0px 8px 16px 0px #6418c33d");
+    expect(boxShadow(TINTED_SHADOW, "var(--primary)")).toBe(
+      "0px 8px 16px 0px color-mix(in oklab, var(--primary) 24%, transparent)",
+    );
+  });
+
+  it("reach the web as utilities, with the family", () => {
+    const css = tokensCss();
+    expect(css).toContain("--shadow-card: 2px 4px 24px 0px #0000000d;");
+    expect(css).toContain("--shadow-primary: 0px 8px 16px 0px color-mix(in oklab, var(--primary) 24%, transparent);");
+    expect(css).toContain("--font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;");
   });
 });

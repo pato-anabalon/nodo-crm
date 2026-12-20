@@ -114,6 +114,19 @@ export type TodoList = {
   done: TodoRow[];
 };
 
+/** One list on its own screen: what it is for, its to-dos and its conversation. */
+export type TodoListDetail = {
+  id: string;
+  jobId: string;
+  name: string;
+  description: string | null;
+  createdAt: string;
+  createdBy: Person | null;
+  open: TodoRow[];
+  done: TodoRow[];
+  comments: Comment[];
+};
+
 export type JobFile = {
   id: string;
   name: string;
@@ -171,12 +184,25 @@ export type ChatMessage = {
 
 export type ChatPage = { hasEarlier: boolean; messages: ChatMessage[] };
 
-export type Folder = { id: string; name: string; fileCount: number; folderCount: number; updatedAt: string };
+export type Folder = {
+  id: string;
+  name: string;
+  fileCount: number;
+  folderCount: number;
+  updatedAt: string;
+  canUpdate: boolean;
+  canDelete: boolean;
+};
+
+/** A file filed in Docs, with what this person may do to it. */
+export type DocsFile = JobFile & { folderId: string | null; uploadedBy: Person | null; canUpdate: boolean; canDelete: boolean };
 
 export type FolderContents = {
   trail: { id: string; name: string }[];
   folders: Folder[];
-  files: (JobFile & { uploadedBy: Person | null })[];
+  files: DocsFile[];
+  /** Every folder of the job by its full path: where a file can be moved to. */
+  paths: { id: string; path: string }[];
 };
 
 export type ScheduleEvent = {
@@ -195,6 +221,26 @@ export type ScheduleEvent = {
 
 export type TodoDue = { id: string; title: string; dueOn: string };
 
+/** One event on its own screen, with its times on the company's clocks for the edit form. */
+export type EventDetail = {
+  id: string;
+  jobId: string;
+  title: string;
+  notes: string | null;
+  allDay: boolean;
+  milestone: boolean;
+  startsOn: string;
+  endsOn: string;
+  startsAt: string | null;
+  endsAt: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  participants: Person[];
+  createdAt: string;
+  createdBy: Person | null;
+  comments: Comment[];
+};
+
 export type Schedule = { from: string; to: string; events: ScheduleEvent[]; todosDue: TodoDue[] };
 
 /** A standard category carries its `key` and no name, and is translated; the company's own has a name. */
@@ -211,7 +257,15 @@ export type PostSummary = {
   fileCount: number;
 };
 
-export type Board = { categories: PostCategory[]; categoryId: string | null; posts: PostSummary[] };
+export type Board = {
+  categories: PostCategory[];
+  categoryId: string | null;
+  posts: PostSummary[];
+  /** The reader's own, newest first; empty for somebody who can't post. */
+  drafts: { id: string; title: string; updatedAt: string }[];
+  /** Who "only the people I pick" picks from. */
+  others: Person[];
+};
 
 export type Post = {
   id: string;
@@ -220,10 +274,27 @@ export type Post = {
   board: "TEAM" | "CONFIDENTIAL";
   title: string;
   body: string;
-  publishedAt: string;
+  /** Still its author's, unpublished. */
+  draft: boolean;
+  publishedAt: string | null;
   editedAt: string | null;
   author: Person | null;
   category: PostCategory | null;
   files: JobFile[];
   comments: Comment[];
+  canUpdate: boolean;
+  canDelete: boolean;
+};
+
+/** The scope of work: what was sold, as it stands, and every change to it. */
+export type Scope = {
+  items: { id: string; title: string; body: string | null; editedAt: string | null; editedBy: { name: string | null; email: string } | null }[];
+  history: {
+    id: string;
+    kind: "ADDED" | "EDITED" | "DELETED";
+    before: { title: string; text: string } | null;
+    after: { title: string; text: string } | null;
+    createdAt: string;
+    author: { name: string | null; email: string } | null;
+  }[];
 };

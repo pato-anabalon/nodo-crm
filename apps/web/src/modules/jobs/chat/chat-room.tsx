@@ -205,7 +205,7 @@ export function ChatRoom({
   }
 
   return (
-    <div className="flex h-[calc(100dvh-14rem)] min-h-96 flex-col overflow-hidden rounded-xl border bg-card">
+    <div className="flex h-[calc(100dvh-14rem)] min-h-96 flex-col overflow-hidden rounded-2xl border border-muted bg-card shadow-card dark:border-border">
       <div
         ref={scroller}
         className="flex-1 overflow-y-auto px-2 py-3 sm:px-4"
@@ -271,7 +271,7 @@ function DayHeading({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-3 py-3">
       <span className="h-px flex-1 bg-border" />
-      <span className="rounded bg-muted px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <span className="rounded-md bg-muted px-2 py-1 text-label text-secondary-foreground">
         {label}
       </span>
       <span className="h-px flex-1 bg-border" />
@@ -509,14 +509,14 @@ function Composer({
           <ul
             role="listbox"
             aria-label={t("mentionList")}
-            className="absolute bottom-full left-0 z-20 mb-1 w-64 overflow-hidden rounded-md border bg-popover py-1 text-sm shadow-md"
+            className="absolute bottom-full left-0 z-20 mb-1 w-64 overflow-hidden rounded-xl border bg-popover p-1.5 text-sm shadow-raised"
           >
             {options.map((person, i) => (
               <li
                 key={person.id}
                 role="option"
                 aria-selected={i === activeIndex}
-                className={cn("cursor-pointer truncate px-3 py-1.5", i === activeIndex && "bg-accent text-accent-foreground")}
+                className={cn("cursor-pointer truncate rounded-md px-2 py-1.5", i === activeIndex && "bg-accent text-accent-foreground")}
                 onMouseDown={(event) => {
                   // Before the textarea loses focus, so the caret is still where it was.
                   event.preventDefault();

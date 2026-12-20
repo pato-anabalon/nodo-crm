@@ -4,6 +4,7 @@ import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useRef, useState } from "react";
 import { api, ApiError, type Auth } from "./api";
+import { haptic } from "./haptics";
 import { useAuth } from "./session";
 import { blobPut, mediaName, pickedKind, planPhoto, thumbnailName, thumbnailSize, type UploadGrant } from "./upload-rules";
 
@@ -166,6 +167,8 @@ export type Attachment = {
   preview: string;
   name: string | null;
   kind: PickedFile["kind"];
+  /** As picked, in bytes, when the picker says; a photo goes up smaller. */
+  size: number | null;
   status: "uploading" | "done" | "failed";
   progress: number;
   error?: unknown;
@@ -196,6 +199,7 @@ export function useAttachments(jobId: string) {
         patch(key, { status: "done", progress: 1, upload });
         return upload;
       } catch (error) {
+        haptic("error");
         patch(key, { status: "failed", error });
         return null;
       }
@@ -209,7 +213,7 @@ export function useAttachments(jobId: string) {
       const added = picked.map((file, index): Attachment => {
         const key = `${Date.now()}-${index}-${file.uri}`;
         assets.current.set(key, file);
-        return { key, preview: file.uri, name: file.name, kind: file.kind, status: "uploading", progress: 0 };
+        return { key, preview: file.uri, name: file.name, kind: file.kind, size: file.size, status: "uploading", progress: 0 };
       });
       setItems((current) => [...current, ...added]);
       const done = await Promise.all(added.map((item) => start(item.key)));

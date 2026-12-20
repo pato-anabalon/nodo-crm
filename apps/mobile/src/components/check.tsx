@@ -1,4 +1,4 @@
-import * as Haptics from "expo-haptics";
+import { haptic } from "@/lib/haptics";
 import { Check } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { useColor } from "@/lib/brand";
@@ -29,7 +29,7 @@ export function TodoCheck({
       disabled={disabled}
       hitSlop={8}
       onPress={() => {
-        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        haptic(done ? "tap" : "success");
         onChange(!done);
       }}
       className="size-12 items-center justify-center"

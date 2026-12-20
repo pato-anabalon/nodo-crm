@@ -156,7 +156,7 @@ export default async function Home() {
         <footer className="bg-[#0b1020] px-5 pb-10 pt-10 text-sm text-zinc-400 md:px-8">
           <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[2fr_1fr_1fr]">
             <div>
-              <p className="text-2xl font-semibold tracking-tight text-white">Nodo CRM</p>
+              <p className="text-title-2 text-white">Nodo CRM</p>
               <p className="mt-3">
                 {t("footer.madeBy")}{" "}
                 <a href="https://nodo.co.nz" target="_blank" rel="noopener" className="text-white underline-offset-4 hover:underline">

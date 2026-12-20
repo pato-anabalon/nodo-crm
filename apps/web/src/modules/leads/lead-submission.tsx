@@ -58,7 +58,7 @@ export async function LeadSubmissionPanel({
   return (
     <Card>
       <CardHeader className="gap-1">
-        <CardTitle className="text-base">{t("title")}</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
       </CardHeader>
 
@@ -66,7 +66,7 @@ export async function LeadSubmissionPanel({
         <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
           {entries.map(([label, value]) => (
             <div key={label} className="min-w-0 space-y-0.5">
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              <dt className="text-label text-muted-foreground">
                 {humanise(label)}
               </dt>
               <dd className="text-sm break-words whitespace-pre-wrap">{value}</dd>

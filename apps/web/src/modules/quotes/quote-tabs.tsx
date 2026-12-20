@@ -43,11 +43,11 @@ export function QuoteTabs({
 
   return (
     <Tabs value={tab} onValueChange={change} className="gap-6">
-      <TabsList className="w-full sm:w-fit">
-        <TabsTrigger value="quote" className="sm:px-4">
+      <TabsList>
+        <TabsTrigger value="quote">
           {t("quote")}
         </TabsTrigger>
-        <TabsTrigger value="activity" className="sm:px-4">
+        <TabsTrigger value="activity">
           {t("activity")}
           {viewing ? (
             <span className="relative flex size-2" title={t("viewingNow")}>

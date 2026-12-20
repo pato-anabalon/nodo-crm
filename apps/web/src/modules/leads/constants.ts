@@ -33,11 +33,17 @@ export function isClosedStatus(status: LeadStatus): boolean {
 }
 
 /** Badge colour according to how far along the lead is. */
-export function leadStatusVariant(status: LeadStatus): "default" | "secondary" | "destructive" | "outline" {
-  if (status === LeadStatus.WON) return "default";
-  if (status === LeadStatus.LOST) return "destructive";
-  if (status === LeadStatus.NEW) return "outline";
-  return "secondary";
+/**
+ * The kit's soft badge for each stage. Won and lost take the fixed green and
+ * red, never the company's colour; a new lead is blue, and a proposal or a
+ * negotiation — the work under way — amber, the kit's "in progress".
+ */
+export function leadStatusVariant(status: LeadStatus): "info" | "neutral" | "warning" | "success" | "danger" {
+  if (status === LeadStatus.WON) return "success";
+  if (status === LeadStatus.LOST) return "danger";
+  if (status === LeadStatus.NEW) return "info";
+  if (status === LeadStatus.PROPOSAL || status === LeadStatus.NEGOTIATION) return "warning";
+  return "neutral";
 }
 
 /**

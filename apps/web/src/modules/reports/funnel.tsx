@@ -33,7 +33,7 @@ export async function FunnelChart({ funnel }: { funnel: Funnel }) {
             <span className="text-sm font-semibold tabular-nums">{step.value}</span>
           </div>
 
-          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
             <div
               className="h-full rounded-full bg-primary"
               style={{ width: `${widthFor(step.value, funnel.received)}%` }}

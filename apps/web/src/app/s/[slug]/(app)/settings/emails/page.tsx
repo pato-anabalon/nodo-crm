@@ -139,7 +139,7 @@ export default async function EmailSettingsPage() {
           holding both the address to read reviews and the one to leave one.
           This screen only says where the review request will send people —
           or that it has nowhere to, which is when it doesn't go out. */}
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-muted/50 p-3 text-sm text-muted-foreground">
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-panel p-3 text-sm text-muted-foreground">
         {reviewPlatforms.length > 0
           ? t("reviewLinksMoved.some", {
               platforms: reviewPlatforms.map((link) => link.name).join(", "),

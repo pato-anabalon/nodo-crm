@@ -45,7 +45,7 @@ export function EmailTemplateForm({ card }: { card: TemplateCard }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{t(`kinds.${card.kind}.name`)}</CardTitle>
+        <CardTitle>{t(`kinds.${card.kind}.name`)}</CardTitle>
         <p className="text-xs text-muted-foreground">{t(`kinds.${card.kind}.when`)}</p>
       </CardHeader>
 

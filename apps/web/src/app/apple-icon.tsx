@@ -1,19 +1,15 @@
 import { ImageResponse } from "next/og";
-import { MARK_SIZE, markSvg, svgDataUri } from "@/modules/marketing/brand-mark";
+import { MARK, markSvg } from "@nodo/tokens/mark";
+import { svgDataUri } from "@/modules/marketing/brand-mark";
 
-export const size = { width: 180, height: 180 };
+const SIZE = 180;
+export const size = { width: SIZE, height: SIZE };
 export const contentType = "image/png";
 
 /**
- * The home-screen icon. iOS rounds the corners itself and wants the square
- * filled, so the mark is drawn at a whole 5× — 160px, crisp — over its own sky.
+ * The home-screen icon: the app's own icon, square and filled — iOS rounds
+ * the corners itself.
  */
 export default function AppleIcon() {
-  const scale = 5;
-  return new ImageResponse(
-    <div style={{ display: "flex", width: "100%", height: "100%", alignItems: "center", justifyContent: "center", background: "#2a7fe2" }}>
-      <img src={svgDataUri(markSvg())} width={MARK_SIZE * scale} height={MARK_SIZE * scale} alt="" />
-    </div>,
-    size,
-  );
+  return new ImageResponse(<img src={svgDataUri(markSvg({ size: SIZE, ground: MARK.violet }))} width={SIZE} height={SIZE} alt="" />, size);
 }

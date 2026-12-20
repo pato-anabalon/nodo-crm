@@ -27,7 +27,9 @@ message files, `@nodo/messages/<locale>.json`.
 **`packages/tokens`** (`@nodo/tokens/<path>`) is the design system both apps
 draw with: the colours (same names as always — `--panel`, `--brand-ink`,
 `--status-*-text`), the type scale by role (`callout`, `title-2`…), radii,
-spacing, touch targets and springs. The web's `src/app/tokens.css` is
+spacing, shadows, touch targets and springs, with the values of the MasterX
+Figma kit the interface is drawn from (Public Sans, its cool greys, its violet
+as Nodo's own colour where no company's applies). The web's `src/app/tokens.css` is
 **generated** from it (`pnpm --filter web tokens`) and `globals.css` imports it;
 `tokens-css.test.ts` fails when the file is behind the package or edited by
 hand. The app gets the same values as hex (`palette`, `colorVars` for
@@ -36,8 +38,7 @@ company's colour is `brandVars` for both — `BrandTheme` on the web, the root o
 the app — so `--brand-ink` is worked out by one function against each scheme's
 real card. A test measures every text token against the grounds it is written
 on, in both schemes, and lists the shortfalls that exist today with their value
-(light `muted-foreground` on the panel, a field or `muted`; dark
-`destructive-foreground` on its button): a new one fails, and a fixed one fails
+(light `muted-foreground` on `muted`): a new one fails, and a fixed one fails
 until it comes off the list. A rule moves into core when the
 second app needs it, not before; until then it stays in `apps/web`.
 
@@ -61,6 +62,21 @@ app's sign-in" below), with the token in the Keychain/Keystore
   `EXPO_PUBLIC_API_URL` to the laptop on the LAN (`http://<ip>:3100`): a phone
   can't reach `localhost`, and `/api` skips the subdomain proxy, so the bare IP
   is enough. Without it the app talks to production.
+- **Nodo CRM's mark is one geometry** (`@nodo/tokens/mark`, shared with the web's favicon): the N drawn as four
+  nodes and three edges, the last node in lilac, on Nodo's violet. The
+  icons and the splash are rendered from it by `pnpm --filter mobile brand`
+  (`scripts/brand.ts`, resvg) into `assets/brand/` — the store icon, iOS's
+  dark and tinted ones, Android's adaptive foreground and monochrome, the
+  splash — and the app draws it with the same numbers (`NodoMark`,
+  `NodoLockup` on the sign-in screens). The way in (`components/launch.tsx`,
+  one Skia canvas; timeline and network pure in `lib/launch.ts`) holds the
+  system's splash until it has drawn the very same frame over it; a network
+  rises behind the mark — three white nodes to one lilac, as in the mark —
+  a pulse runs along the N into the lilac node, and once the session is read
+  the app opens from the mark outwards, a circle cutting the violet, the
+  network and the mark away together. With reduced motion it only fades.
+  The icons and the system's splash show in a build of our own, not in
+  Expo Go.
 - **One stack per state of the session** (`Stack.Protected` in
   `app/_layout.tsx`): signed out, the emailed code, choosing a company, and
   the tabs. Nothing redirects by hand, so no screen can be reached in the
@@ -77,7 +93,44 @@ app's sign-in" below), with the token in the Keychain/Keystore
 - **Classes mean what they mean on the web.** `tailwind.config.ts` extends
   `nativeTheme` from packages/tokens, so `bg-card`, `text-callout` and
   `rounded-xl` are the same tokens, and a rem is 16 on both sides
-  (`inlineRem` in `metro.config.js`).
+  (`inlineRem` in `metro.config.js`). Metro reads that config once, when it
+  starts: a colour or size new to the tokens draws as nothing — no error,
+  the class is just dropped — until it is restarted with `--clear`.
+- **Public Sans, one file per weight.** Loaded at start (`useFonts`,
+  `lib/fonts.ts`); neither platform picks a runtime font's weight from
+  `fontWeight` — Android fakes a bold — so `components/text.tsx`'s `Text` and
+  `TextInput` turn the weight a class sets into the file that draws it, and
+  nested text inherits its parent's face through a context. A lint rule keeps
+  React Native's own `Text` out of every other file. Cards take the kit's
+  shadow as React Native's `boxShadow` (`cardShadow`, `lib/surface.ts`):
+  NativeWind reads only a `box-shadow`'s colour and blur.
+  The web's soft badges are `components/badge.tsx`, its segmented control
+  `components/segmented.tsx`, and an option chosen in the company's colour
+  takes `brandWash` — NativeWind can't put an opacity on a colour that is a
+  variable.
+  Dialogs are the app's own (`components/dialog.tsx`, `useDialog`): `confirm`
+  and `choose` are awaited as `Alert.alert` was, but drawn with the kit —
+  the system's can't be styled and on Android ignore Profile's light or
+  dark. They are drawn over the app in its own tree, not in a `Modal`: on
+  Android a `Modal` is a window of its own, laid out first without the
+  navigation bar, and a sheet on its bottom edge jumped by the bar's height.
+  The answer comes once the dialog has gone, so the camera opened from it
+  never meets it half closed.
+- **A screen loads as the shape of what is coming** (`components/skeleton.tsx`):
+  rows, cards, sections, a detail, a form, Docs' tiles, the chat — and the
+  way into a job as the web's branded "Preparing your job". A screen whose
+  buttons hang on the job's permissions (`canOn`) waits for the job too, so
+  a "+", a menu or a tick never appears after the rest has drawn.
+  Pull to refresh spins only for a pull (`usePullRefresh`): a screen drawn
+  from the cache asks the server again behind it, and tied to
+  `isRefetching` the spinner showed over content that was already there.
+- **The phone answers in the hand, in a few words** (`lib/haptics.ts`):
+  `tap` for a small change, `select` for one of several, `lift` for a row
+  picked up, `success` for what counts (a punch, a to-do done, a post out,
+  a form saved), `warning` before a delete, `error` for a refusal. A write
+  names its own in `meta: { haptic }` and the query client plays it when the
+  server takes it; any refused write buzzes `error` (`meta.quiet` to keep a
+  background one silent) — so no screen has to remember either.
 - **TanStack Query, kept on the phone.** Every key starts with the company's
   slug, so switching company can't show the last one's jobs; the cache is
   persisted, so what was opened yesterday opens without signal; a 401 from
@@ -170,19 +223,42 @@ app's sign-in" below), with the token in the Keychain/Keystore
   there is still treated as a photo (`pickedKind`). Files start going up
   when picked, so Send only waits for the ones still on their way; on a
   to-do's form, the ones already on it come off only when it is saved.
+  Where there is room — Docs, a to-do's form, a post — they show as a list
+  (`UploadList`): the batch on one line with its bar (`uploadSummary`, pure),
+  and a row per file with its name, weight and where it stands, retried or
+  taken off on its own; beside a message box they stay small tiles.
 - **The chat polls while it is on screen** (`useChat`, every 5 s, an
   infinite query paged with `?before=`) and is drawn upside down so the
   newest sits by the box. A sent message shows at once, faded, and a refusal
   puts the words back; the `@` list matches the name the server matches on
   (`mentionName`: the name, or the whole address). Long-press deletes what
   `canDelete` allows.
-- **The schedule is an agenda, read only** (`agendaDays`, pure and
-  tested): four weeks from today, paged by four, only the days with
-  something on them. An event is listed once, on the first day of it the
-  window shows ("continues" when it began earlier), and to-dos falling due
-  sit beside the events and open. The Message Board is read and commented
-  on, never written: posts are the web's, where the editor is. Comments on
-  a post and on a to-do are one component (`components/comments.tsx`).
+- **The schedule is an agenda** (`agendaDays`, pure and tested): four weeks
+  from today, paged by four, only the days with something on them. An event
+  is listed once, on the first day of it the window shows ("continues" when
+  it began earlier), and to-dos falling due sit beside the events and open.
+  An event opens on its own screen and is made, edited and deleted from the
+  phone (`/jobs/<id>/events`, `/events/<id>`, through the web's
+  `eventSchema` and service; the edit form gets its times on the company's
+  clocks, and notes and people left out keep what they were).
+- **Days and times are picked on the app's own sheets** (`pickDay`,
+  `pickTime` in `components/pickers.tsx`, on the `Sheet` every
+  non-question dialog uses), not the system's pickers: a month from Monday,
+  hours in the company's way of writing them, five-minute steps.
+- **Posts are written on the phone in Tiptap**, as on the web: TenTap
+  (`components/post-editor.tsx`) runs it in a WebView, so the HTML is the
+  web's and the server sanitises it with the board's `full` profile. The
+  toolbar offers marks, the two headings, lists, a quote, a link, and colour
+  and highlight from the palette the sanitiser allows
+  (`@nodo/core/rich-text-palette`). A body with a table or alignment — the
+  web's alone — isn't opened in the editor and isn't sent (`webOnly`), so
+  the title, category and files change without losing it. Comments on
+  a post, a list and a to-do are one component (`components/comments.tsx`),
+  and editing one puts it back in the box below. Lists and to-dos are put
+  in order on a screen of one-line rows dragged by a handle
+  (`components/sortable.tsx`, fixed-height rows so the slot under a finger
+  needs no measuring), with "move up"/"move down" for a screen reader;
+  each drop is saved and shows before the server answers.
 - `pnpm --filter mobile exec expo export` bundles both platforms, which is
   the check that Metro, NativeWind and the workspace packages resolve without
   a phone. pnpm keeps dependencies isolated, which is why
@@ -1390,7 +1466,7 @@ and the four screens are written once (`board/pages.tsx`) for both.
   checks the session is the step up if that ever matters.
 - **The app reads it as it reads the board** — `GET /jobs/<id>/posts?board=
   confidential`, and `/posts/<id>` answering to the post's own board — and
-  comments on it; writing posts stays on the web.
+  writes and comments on it the same way.
 
 ### To-dos
 
@@ -1571,16 +1647,47 @@ the notices and the emails come out identical whichever side did it.
   changes only what it sends, so fixing a date from the phone keeps the notes
   somebody formatted on the web. Rich text comes back sanitised, for the app
   to render read-only.
-- **The Message Board is read-only but for comments.** Posts are written on
-  the web, where the editor is; the app reads published ones (the body
-  sanitised with the `full` profile) and comments in plain text. A draft
-  answers 404 even to its author, who has no way to finish it from the
-  phone. Categories travel as stored — a standard one is its `key`, which
-  the app translates.
-- **Lists are made and renamed from the phone, not deleted or reordered.**
-  `POST /jobs/<id>/todo-lists` and `PATCH /todo-lists/<id>`, field by field
-  like a to-do. Deleting a list takes every to-do on it, and its order is a
-  plan laid out where there is room to see it; both stay on the web.
+- **The Message Board is written from the phone too.** `POST
+  /jobs/<id>/posts` and `PATCH`/`DELETE /posts/<id>` go through the web's
+  `createPost`/`updatePost`/`deletePost` under its `postGuard` (`mobile/jobs/
+  posts.ts`): published or kept as a draft, who hears about it, files added
+  and taken off; the body is HTML from the app's editor, sanitised by
+  `postSchema`, and left out on an edit it stays. A draft opens for its
+  author alone and takes no comments; the board's list brings the reader's
+  drafts and the people "only the people I pick" picks from. Comments are
+  plain text. Categories travel as stored — a standard one is its `key`,
+  which the app translates.
+- **The app does to to-dos what the web does.** Lists are made, renamed
+  (`POST /jobs/<id>/todo-lists`, `PATCH /todo-lists/<id>`, field by field
+  like a to-do), read on their own with their comments (`GET
+  /todo-lists/<id>`, `POST …/comments`) and deleted; to-dos are deleted;
+  and both are put in order with every id at once (`PUT
+  /jobs/<id>/todo-lists/order`, `PUT /todo-lists/<id>/order`) — a stale
+  order is `409 order_stale`, as the web's `orderStale`.
+- **Docs is the web's Docs.** Folders are made (`POST /jobs/<id>/folders`),
+  renamed and deleted (`/folders/<id>`); a filed file is renamed, moved or
+  both (`PATCH /files/<id>`, `folderId` null for the top) and deleted —
+  under the web's `folderGuard`/`fileGuard` (`mobile/jobs/docs.ts`), so
+  somebody else's needs `jobs.moderate`. `GET …/files` says per folder and
+  file whether it may be changed, and lists every folder by its path to
+  move into. Names are asked in the app's own dialog (`ask`).
+- **The job itself is managed from the phone**, each act behind the web's
+  own permission and service: its fields (`PATCH /jobs/<id>`, `jobs.update`,
+  what isn't sent kept), its dates (`PUT …/dates`, `jobs.dates`), its status
+  short of finished (`PUT …/status`), finishing and reopening (`POST
+  …/finish`, `…/reopen`), its people (`GET`/`POST …/members`, `DELETE
+  …/members/<userId>`, `jobs.members`) and following it (`PUT …/following`,
+  anybody who reads it). Trades stay in Settings: they are the company's.
+- **The scope of work too** (`/jobs/<id>/scope`, `…/scope/<itemId>`):
+  read with its history, each line copyable, and with `scope.update`
+  added, changed and taken off through the web's `scope-edits` — the line
+  looked for on the job in the address, a write-up left out of an edit kept.
+  The write-up is edited in the app's Tiptap with the quote's `basic`
+  toolbar. The line's schema is `scope-schema.ts`, apart from the database.
+- **A comment is edited or deleted at `/comments/<id>`**, wherever it is,
+  under the web's `commentGuard`: the job, the author and the subject read
+  off the row, the subject's read permission too, and somebody else's
+  comment only with `jobs.moderate`.
 - **Ticking off is `PUT …/completion` with the state wanted**, not a toggle: a
   retry after a dropped connection can't undo the first press, and `changed`
   says whether this one did anything.
@@ -2149,8 +2256,10 @@ from, and why it is fixed in `table.tsx` rather than screen by screen.
 
 Three things changed in the primitive, and they reach all seven at once:
 
-- **The header stops competing.** A tinted band, smaller, uppercase and spaced.
-  It used to be the same size and weight as the data, so it read as one more row.
+- **The header stops competing.** Grey medium words over one line, as the
+  MasterX kit draws it, against rows whose subject is dark and semibold. It
+  used to be the same weight and colour as the data, so it read as one more
+  row. (A tinted, uppercase band did the same job before the kit.)
 - **Cells stop forcing one line**, which is what lets a row carry a subject with
   an attribute under it.
 - **Rows answer the pointer**, because they can be opened. The hover lives
@@ -2177,11 +2286,14 @@ breathe. Everything else reads quieter.
 > cell has to read well without one, because that is the ordinary case and not
 > the exception.
 
-### Status as text, and what that cost
+### Status as a soft badge, and what that cost
 
-In a list, eight pills is noise, so the status is coloured text. The colour still
-has the word beside it — it *is* the word — so the condition that lets these
-afford green and red still holds.
+A solid pill at every row is noise, so a list writes the status as the kit's
+soft badge (`QUOTE_STATUS_SOFT_CLASS`): the status's colour as text on a faint
+wash of itself — the same badge the phone's cards and the overview carry. The
+colour still has the word beside it — it *is* the word — so the condition that
+lets these afford green and red still holds. (Before the kit it was bare
+coloured text.)
 
 But it needed a **second set of tokens**. `--status-*` were chosen to sit *under*
 white text, which is a different problem: as text on the dark surface all five
@@ -2275,6 +2387,25 @@ Written first for *By person* in Reports and then the quotes list. The rest of t
 app's tables are to be brought over screen by screen, each with its columns'
 labels, rather than all at once without being looked at on a phone.
 
+## The kit's components
+
+The primitives in `components/ui` take their shape from the MasterX kit:
+controls 40 high with a 10 radius (a button beside a field lines up with it),
+cards at 16 with the kit's wide faint shadow (`shadow-card`) and the lightest
+border, menus and dialogs on `shadow-raised`, tabs as underlined words in the
+company's colour (`segmented` keeps the old pill row). A filled button glows in
+its own colour on hover (`shadow-primary`, mixed from `--primary`, so it is
+the company's). `Badge` adds the kit's soft tones — `success`, `warning`,
+`info`, `danger`, `neutral` — on tokens of their own, chosen against their
+fills because the kit's own 600s fall short there.
+
+The shell follows the kit too: a 260 sidebar with the menu in titled groups
+(`navSections` in `lib/navigation.ts`, pure — a group the profile sees none of
+doesn't appear, so a worker's menu isn't headed "Sales"), the chosen item a
+tab rounded on its left that runs to the sidebar's edge in the panel's grey,
+and the top bar sitting on the panel rather than above it. The sidebar's edge
+is an inset shadow so that tab can cover it. Page titles are `text-title-2`.
+
 ## Rich text
 
 Each section's scope is written with **Tiptap** (MIT; what they charge for is
@@ -2286,7 +2417,8 @@ where tables, colours and images look broken.
 "full")`, `RichTextEditor variant="full"`, `RichText profile="full"`): headings,
 tables, alignment, colour and highlight — what a team writes for itself and
 reads on a screen. `style` survives only as `text-align`, and as colours from
-the one palette in `lib/rich-text-palette.ts` that both the toolbar and the
+the one palette in `@nodo/core/rich-text-palette` that both toolbars (the
+web's and the app's) and the
 sanitiser read, in hex and in the `rgb()` a browser writes back. Images stay
 out of the HTML there too; they are attachments. The quote's profile is
 unchanged and a test pins it.
@@ -2348,15 +2480,17 @@ and the same `calculateQuoteTotals` / `resolveSelectedSectionAmounts` the
 portal's own `SectionSelector` calls, so a quote's total is never computed a
 third way just because it's headed for paper instead of a screen.
 
-- **Geist is embedded, not named.** The 14 standard PDF fonts (Helvetica and
+- **The font is embedded, not named.** The 14 standard PDF fonts (Helvetica and
   its siblings) aren't embedded — a PDF that names "Helvetica" is trusting
   whichever viewer opens it to supply something close, usually Arial. Close
   isn't identical: a two-line title overlapped the field below it because
   Arial's line metrics didn't match the ones React PDF laid the page out
-  against. Shipping the real font file (`src/assets/fonts/geist/`, the exact
-  files `next/font/google` would otherwise fetch, registered once in
-  `pdf/fonts.ts`) fixed it, and reads as the same face as the rest of the app.
-- **Ligatures are off** (`fontFeatureSettings: { liga: false }`). Geist draws
+  against. Shipping the real font file (`src/assets/fonts/public-sans/`, the
+  project's static cuts — React PDF doesn't read a variable font — registered
+  once in `pdf/fonts.ts` under `FONT_FAMILY`) fixed it, and reads as the same
+  face as the rest of the app. (The Geist files beside it are the landing's
+  share image's.)
+- **Ligatures are off** (`fontFeatureSettings: { liga: false }`). The face draws
   "fi" as one glyph, and PDFKit's text layer didn't map it back to two
   characters — "waterproofing" came back "waterproofng". Turning the feature
   off keeps every letter its own glyph; nothing looks different, it just stops
@@ -2366,7 +2500,7 @@ third way just because it's headed for paper instead of a screen.
   `sanitizeRichText` allows, `p`, `strong`, `ul`, `a` and the rest — is walked
   by hand with `htmlparser2` and turned into `View`/`Text`/`Link` nodes. A
   symbol typed directly into the text (a company pasted `➢` instead of using
-  the list button) can still fall outside what Geist covers and come out as
+  the list button) can still fall outside what the font covers and come out as
   the wrong glyph; an actual bullet list renders correctly either way.
 - **The filename is no longer theirs to pick.** `Content-Disposition` carries
   the quote's own reference (`COT-000007.pdf`), so a customer with three
@@ -2523,6 +2657,19 @@ inside the handler is undone a moment later. Uncontrolled selects get the same
 treatment and return to their `defaultValue` instead of to the first option,
 which is what a reset was supposed to mean anyway.
 
+**Under a mouse its list is drawn by us**, like the comboboxes beside it — the
+system's menu can't be styled, and on a Mac it was a grey sheet from another
+app. The `<select>` stays the control: it keeps the focus, the label, the
+browser's own "required", the posted value and the reset. Only the opening is
+taken over (its mousedown and the keys that open it), and a pick is written
+back with a real `change` event, so every `onChange` reads it as a pick in the
+select. The list is read off the select's own `<option>`s when it opens, so
+options passed as children work too. Under a finger (`pointer: fine` false)
+nothing is taken over: the phone's picker is the better one. Its tests stand
+the popover in with a plain one — Radix's popper re-measures forever in jsdom
+once opened after mount, starving every timer, which is why no other test
+opens a popover either.
+
 > Every `<select>` in the app now goes through it — there are none written by
 > hand. That is the argument for the component, more than the shared class
 > string was: a hand-rolled one looks fine and carries this bug.
@@ -2574,14 +2721,15 @@ Settings, which is where it lives.
 > no permission, because it is their own email. Among company settings it read
 > as one more.
 
-**Every settings screen carries the way back**, an arrow beside its title. They
-are all reached from the index and none of them has anywhere else to go, but the
-only way back was the sidebar's Settings — a link to the module rather than a
-return to the screen you came from. The label names the destination ("Back to
-Settings"), because "back" alone is not somewhere anybody can picture; a profile's
-permission grid returns to Profiles, since that is what it hangs off.
+**Every settings screen carries the way back**, the kit's path under its
+title: Settings › the screen, with a step between for one that hangs off
+another (Settings › Profiles › Sales). They are all reached from the index and
+none of them has anywhere else to go, but the only way back was the sidebar's
+Settings — a link to the module rather than a return to the screen you came
+from. Every page inside a job does the same through `JobHeader` (Jobs › the
+job › the tool › …).
 
-`SettingsHeader` owns the title, the subtitle and the arrow together. That header
+`SettingsHeader` owns the title, the subtitle and the path together. That header
 was written out eleven times identically, which is how the twelfth screen would
 have arrived without an arrow.
 

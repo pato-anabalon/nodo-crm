@@ -36,7 +36,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <ScrollReset target="main" />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print flex h-14 shrink-0 items-center gap-1 border-b bg-background px-3 md:px-6">
+        {/* On the panel, not above it: the kit's top bar is part of the page,
+            and the sidebar's chosen item runs into the same grey. */}
+        <header className="no-print flex h-16 shrink-0 items-center gap-1 bg-panel px-3 md:px-6">
           <MobileNav
             companyName={ctx.company.name}
             logoUrl={ctx.company.logoUrl}
@@ -62,7 +64,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         {/* `min-h-0` is what actually lets this scroll: without it a flex child
             refuses to shrink below its content and the frame grows instead. */}
-        <main id="main" className="app-main min-h-0 min-w-0 flex-1 overflow-y-auto bg-panel p-6">
+        <main id="main" className="app-main min-h-0 min-w-0 flex-1 overflow-y-auto bg-panel px-4 pt-2 pb-8 sm:px-6">
           {children}
         </main>
       </div>

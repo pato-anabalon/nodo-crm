@@ -1,13 +1,16 @@
 import { router, type Href } from "expo-router";
-import { FlatList, Pressable, RefreshControl, Text, View } from "react-native";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
+import { Text } from "@/components/text";
+import { ListSkeleton } from "@/components/skeleton";
 import { useTranslations } from "use-intl";
 import { Button } from "@/components/button";
-import { Empty, Failed, Loading, Screen } from "@/components/screen";
+import { Empty, Failed, Screen } from "@/components/screen";
 import { useColor } from "@/lib/brand";
 import { useErrorText } from "@/lib/errors";
 import { useElapsed } from "@/lib/format";
 import { appHref } from "@/lib/links";
 import { useInbox, useMarkRead, useMe } from "@/lib/queries";
+import { usePullRefresh } from "@/lib/pull-refresh";
 import type { Notice } from "@/lib/types";
 
 /**
@@ -20,6 +23,7 @@ export default function Notifications() {
   const t = useTranslations("mobile");
   const errorText = useErrorText();
   const inbox = useInbox();
+  const pull = usePullRefresh(() => inbox.refetch());
   const markRead = useMarkRead();
   const { data: me } = useMe();
   const spinner = useColor("muted-foreground");
@@ -34,7 +38,7 @@ export default function Notifications() {
         {inbox.data?.unread ? <Button label={t("notificationsList.markAllRead")} variant="ghost" onPress={() => markRead.mutate("all")} /> : null}
       </View>
       {inbox.isPending ? (
-        <Loading />
+        <ListSkeleton flat leading="dot" rows={8} />
       ) : inbox.isError && !inbox.data ? (
         <Failed text={errorText(inbox.error)} retry={() => inbox.refetch()} retryLabel={t("retry")} />
       ) : (
@@ -42,7 +46,7 @@ export default function Notifications() {
           data={inbox.data?.items ?? []}
           keyExtractor={(item) => item.id}
           contentContainerClassName="grow pb-section"
-          refreshControl={<RefreshControl refreshing={inbox.isRefetching} onRefresh={() => void inbox.refetch()} tintColor={spinner} />}
+          refreshControl={<RefreshControl {...pull} tintColor={spinner} />}
           ListEmptyComponent={<Empty text={t("notificationsList.empty")} />}
           ItemSeparatorComponent={() => <View className="ml-gutter h-px bg-border" />}
           renderItem={({ item }) => (

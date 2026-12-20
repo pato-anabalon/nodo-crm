@@ -1,8 +1,7 @@
-import { z } from "zod";
 import type { CompanyContext } from "@/lib/auth/session";
 import { prisma } from "@/lib/db/prisma";
-import { isRichTextEmpty, sanitizeRichText } from "@/lib/rich-text";
 import { JobActivityType, JobScopeChangeKind } from "@/generated/prisma/enums";
+import type { ScopeItemInput } from "./scope-schema";
 
 /**
  * The scope of work, changed on the job.
@@ -18,16 +17,8 @@ import { JobActivityType, JobScopeChangeKind } from "@/generated/prisma/enums";
  * company — or outside the job the guard checked — is ever reached.
  */
 
-export const scopeItemSchema = z.object({
-  title: z.string().trim().min(1, "validation.required").max(500),
-  body: z
-    .string()
-    .max(100_000)
-    .transform((html) => sanitizeRichText(html, "basic"))
-    .transform((html) => (isRichTextEmpty(html) ? null : html)),
-});
-
-export type ScopeItemInput = z.infer<typeof scopeItemSchema>;
+// The line's shape lives apart from the database, so the app's routes and their tests read the same one.
+export { scopeItemSchema, type ScopeItemInput } from "./scope-schema";
 
 /** A line as the history keeps it. */
 export type ScopeSnapshot = { title: string; body: string | null };

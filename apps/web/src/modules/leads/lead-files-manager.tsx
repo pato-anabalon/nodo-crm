@@ -101,7 +101,7 @@ export function LeadFilesManager({
   return (
     <Card>
       <CardHeader className="gap-1">
-        <CardTitle className="text-base">{t("title")}</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
       </CardHeader>
 
@@ -119,7 +119,7 @@ export function LeadFilesManager({
                     href={file.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex h-full flex-col overflow-hidden rounded-lg border bg-background hover:bg-accent"
+                    className="flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-colors hover:bg-panel"
                   >
                     {isImage ? (
                       // A thumbnail straight from our own store; next/image would

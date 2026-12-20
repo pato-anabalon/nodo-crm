@@ -36,3 +36,17 @@ export function formatDayHeading(day: string, formatLocale: string): string {
 export function formatTime(iso: string, formatLocale: string, timeZone: string): string {
   return new Intl.DateTimeFormat(formatLocale, { hour: "numeric", minute: "2-digit", timeZone }).format(new Date(iso));
 }
+
+/** A time of day written on the company's clock ("07:30" → "7:30 am"), with no day or zone to move it. */
+export function formatClock(time: string, formatLocale: string): string {
+  const [hour, minute] = time.split(":").map(Number);
+  return new Intl.DateTimeFormat(formatLocale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(
+    new Date(Date.UTC(1970, 0, 1, hour, minute)),
+  );
+}
+
+/** A file's weight as people read it: "820 KB", "2.4 MB" — in the company's way of writing numbers. */
+export function formatSize(bytes: number, formatLocale: string): string {
+  const [value, unit] = bytes >= 1024 * 1024 ? [bytes / (1024 * 1024), "MB"] : [Math.max(1, Math.round(bytes / 1024)), "KB"];
+  return `${new Intl.NumberFormat(formatLocale, { maximumFractionDigits: unit === "MB" ? 1 : 0 }).format(value)} ${unit}`;
+}

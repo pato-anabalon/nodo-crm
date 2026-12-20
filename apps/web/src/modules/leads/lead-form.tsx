@@ -121,7 +121,7 @@ export function LeadForm({
 
       <Card className="lg:col-span-2">
         <CardHeader>
-          <CardTitle className="text-base">{t("form.opportunity")}</CardTitle>
+          <CardTitle>{t("form.opportunity")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <Field label={t("form.title")} name="title" error={errors.title?.[0]}>
@@ -203,7 +203,7 @@ export function LeadForm({
       <div className="space-y-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("form.contact")}</CardTitle>
+            <CardTitle>{t("form.contact")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <Field label={t("form.existingContact")} name="contactId" hint={t("form.existingContactHint")}>
@@ -258,7 +258,7 @@ export function LeadForm({
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("form.tracking")}</CardTitle>
+            <CardTitle>{t("form.tracking")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <Field label={t("form.estimatedValue", { currency })} name="estimatedValue" error={errors.estimatedValue?.[0]}>

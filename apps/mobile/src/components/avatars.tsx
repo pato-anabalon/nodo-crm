@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/text";
 import type { Person } from "@/lib/types";
 
 /** A person's name as the web shows it: the name, or the address before the @. */

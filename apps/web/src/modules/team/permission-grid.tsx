@@ -75,7 +75,7 @@ export function PermissionGrid({
         {groups.map((group) => (
           <Card key={group.module}>
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm">{group.label}</CardTitle>
+              <CardTitle>{group.label}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2.5">
               {group.permissions.map((permission) => (

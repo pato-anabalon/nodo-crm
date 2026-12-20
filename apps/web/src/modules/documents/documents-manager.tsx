@@ -91,7 +91,7 @@ export function DocumentsManager({
           {documents.map((doc) => (
             <li
               key={doc.id}
-              className="flex flex-wrap items-center gap-3 rounded-lg border bg-background p-4"
+              className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4"
             >
               <FileText className="size-5 shrink-0 text-muted-foreground" />
 

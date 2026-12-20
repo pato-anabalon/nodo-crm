@@ -5,7 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useId, useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
+import { LinkTabs } from "@/components/ui/link-tabs";
 import { Label } from "@/components/ui/label";
 import { AvatarStack, type Person } from "./avatars";
 import { jobsHref, matchesJobName, normaliseJobQuery, SEARCHED_ON, type JobListShow } from "./search";
@@ -51,9 +52,8 @@ export function JobListControls({ show }: { show: JobListShow }) {
         <Label htmlFor={inputId} className="shrink-0">
           {t("searchLabel")}
         </Label>
-        <Input
+        <SearchInput
           id={inputId}
-          type="search"
           name="q"
           value={value}
           onChange={(event) => {
@@ -69,13 +69,13 @@ export function JobListControls({ show }: { show: JobListShow }) {
           </Button>
         )}
       </form>
-      <div className="flex flex-wrap gap-2">
-        {(["active", "done"] as const).map((tab) => (
-          <Button key={tab} asChild size="sm" variant={show === tab ? "secondary" : "ghost"}>
-            <Link href={jobsHref(tab, query)}>{t(`show.${tab}`)}</Link>
-          </Button>
-        ))}
-      </div>
+      <LinkTabs
+        tabs={(["active", "done"] as const).map((tab) => ({
+          href: jobsHref(tab, query),
+          label: t(`show.${tab}`),
+          active: show === tab,
+        }))}
+      />
     </div>
   );
 }
@@ -111,7 +111,7 @@ export function JobCards({ jobs, show }: { jobs: JobListItem[]; show: JobListSho
           <Link
             href={`/jobs/${job.id}`}
             style={{ "--job": job.colour } as CSSProperties}
-            className="job-card-glow flex h-full flex-col gap-2 rounded-xl border bg-card bg-[linear-gradient(to_bottom_left,color-mix(in_oklab,var(--job)_22%,transparent),transparent_60%)] p-4 transition-colors hover:border-[color-mix(in_oklab,var(--job)_50%,transparent)] hover:bg-accent/40 dark:bg-[linear-gradient(to_bottom_left,color-mix(in_oklab,var(--job)_35%,transparent),transparent_65%)]"
+            className="job-card-glow flex h-full flex-col gap-2 rounded-2xl border border-muted bg-card shadow-card dark:border-border bg-[linear-gradient(to_bottom_left,color-mix(in_oklab,var(--job)_22%,transparent),transparent_60%)] p-4 transition-colors hover:border-[color-mix(in_oklab,var(--job)_50%,transparent)] hover:bg-panel dark:bg-[linear-gradient(to_bottom_left,color-mix(in_oklab,var(--job)_35%,transparent),transparent_65%)]"
           >
             <span className="line-clamp-2 font-semibold leading-snug">{job.name}</span>
             {job.description ? (

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ActivityType, LeadStatus } from "@/generated/prisma/enums";
 import { formatDateTime } from "@/lib/format";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export type ActivityEntry = {
   id: string;
@@ -31,24 +32,33 @@ export async function LeadActivityLog({
     getTranslations("common"),
   ]);
 
-  if (activities.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t("notes.empty")}</p>;
-  }
-
   return (
-    <ol className="space-y-3">
-      {activities.map((activity) => (
-        <li key={activity.id} className="rounded-lg border bg-background p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span>{activity.user?.name ?? activity.user?.email ?? tCommon("system")}</span>
-            <time dateTime={activity.createdAt.toISOString()}>
-              {formatDateTime(activity.createdAt, formatLocale, timezone)}
-            </time>
-          </div>
-          <p className="mt-1.5 text-sm whitespace-pre-wrap">{describe(activity, t)}</p>
-        </li>
-      ))}
-    </ol>
+    <Card>
+      <CardHeader>
+        <CardTitle>{t("tabs.log")}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {activities.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("notes.empty")}</p>
+        ) : (
+          <ol className="divide-y">
+            {activities.map((activity) => (
+              <li key={activity.id} className="py-3 first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+                  <span className="text-sm font-semibold">
+                    {activity.user?.name ?? activity.user?.email ?? tCommon("system")}
+                  </span>
+                  <time dateTime={activity.createdAt.toISOString()} className="text-xs text-muted-foreground">
+                    {formatDateTime(activity.createdAt, formatLocale, timezone)}
+                  </time>
+                </div>
+                <p className="mt-1 text-sm whitespace-pre-wrap text-foreground/85">{describe(activity, t)}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

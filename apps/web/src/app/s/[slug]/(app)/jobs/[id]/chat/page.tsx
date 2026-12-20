@@ -1,8 +1,6 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { JobHeader } from "@/modules/jobs/job-header";
 import { can } from "@/lib/auth/session";
-import { Button } from "@/components/ui/button";
 import { requireJobContext } from "@/modules/jobs/access";
 import { jobUploadPrefix } from "@nodo/core/jobs/files";
 import { chatPage, mentionablePeople } from "@/modules/jobs/chat/service";
@@ -31,17 +29,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="space-y-4">
-      <div className="flex min-w-0 items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={`/jobs/${job.id}`} aria-label={t("backToJob", { name: job.name })}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-          <p className="truncate text-sm text-muted-foreground">{job.name}</p>
-        </div>
-      </div>
+      <JobHeader job={job} title={t("title")} trail={[{ label: t("title") }]} />
 
       <ChatRoom
         jobId={job.id}

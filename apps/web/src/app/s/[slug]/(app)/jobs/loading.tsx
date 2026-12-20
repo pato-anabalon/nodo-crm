@@ -14,7 +14,7 @@ export default function JobsLoading() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <ul className="grid grid-cols-1 content-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, index) => (
-            <li key={index} className="flex h-32 flex-col gap-2 rounded-xl border bg-card p-4">
+            <li key={index} className="flex h-32 flex-col gap-2 rounded-2xl border border-muted bg-card shadow-card dark:border-border p-4">
               <Skeleton className="h-4 w-4/5" />
               <Skeleton className="h-3 w-3/5" />
               <div className="mt-auto flex -space-x-1.5">

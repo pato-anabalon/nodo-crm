@@ -26,16 +26,16 @@ export default async function ProfilesPage() {
     <div className="space-y-6">
       <SettingsHeader title={t("title")} subtitle={t("subtitle")} />
 
-      <Card>
+      <Card className="gap-0 overflow-hidden py-0">
         <CardContent className="divide-y p-0">
           {roles.map((role) => (
             <Link
               key={role.id}
               href={`/settings/profiles/${role.id}`}
-              className="flex items-center gap-3 p-4 hover:bg-accent"
+              className="flex items-center gap-3 px-6 py-4 transition-colors hover:bg-panel"
             >
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">
+                <p className="text-sm font-semibold">
                   {roleDisplayName({ key: role.key, name: role.name }, tRoles)}
                 </p>
                 <p className="text-xs text-muted-foreground">

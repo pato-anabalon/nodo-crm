@@ -85,7 +85,7 @@ export function BrandImageCard({
   return (
     <Card>
       <CardHeader className="gap-1">
-        <CardTitle className="text-base">{labels.title}</CardTitle>
+        <CardTitle>{labels.title}</CardTitle>
         <p className="text-sm text-muted-foreground">{labels.subtitle}</p>
       </CardHeader>
 

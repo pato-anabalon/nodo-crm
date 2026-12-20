@@ -93,8 +93,11 @@ describe("lead statuses", () => {
     expect(isClosedStatus(LeadStatus.NEGOTIATION)).toBe(false);
   });
 
-  it("highlights won and flags lost", () => {
-    expect(leadStatusVariant(LeadStatus.WON)).toBe("default");
-    expect(leadStatusVariant(LeadStatus.LOST)).toBe("destructive");
+  it("marks won and lost in the fixed tones, and the work under way as in progress", () => {
+    expect(leadStatusVariant(LeadStatus.WON)).toBe("success");
+    expect(leadStatusVariant(LeadStatus.LOST)).toBe("danger");
+    expect(leadStatusVariant(LeadStatus.NEW)).toBe("info");
+    expect(leadStatusVariant(LeadStatus.NEGOTIATION)).toBe("warning");
+    expect(leadStatusVariant(LeadStatus.CONTACTED)).toBe("neutral");
   });
 });

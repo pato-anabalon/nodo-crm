@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, Flag, Pencil, Users } from "lucide-react";
+import { CalendarDays, Flag, Pencil, Users } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { JobHeader } from "@/modules/jobs/job-header";
 import { can } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/rich-text";
@@ -31,27 +32,12 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <div className="flex items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={back} aria-label={t("backToSchedule")}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <p className="truncate pt-2 text-sm text-muted-foreground">
-          <Link href={`/jobs/${job.id}`} className="hover:underline">
-            {job.name}
-          </Link>
-          {" › "}
-          <Link href={back} className="hover:underline">
-            {t("title")}
-          </Link>
-        </p>
-      </div>
+      <JobHeader job={job} trail={[{ label: t("title"), href: back }, { label: event.title }]} />
 
-      <article className="space-y-6 rounded-xl border bg-card p-5 sm:p-8">
+      <article className="space-y-6 rounded-2xl border border-muted bg-card shadow-card dark:border-border p-5 sm:p-8">
         <header className="space-y-2">
           {event.isMilestone ? (
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-medium text-warning">
               <Flag className="size-3.5" />
               {t("milestone")}
             </p>

@@ -1,7 +1,8 @@
 import { parseDocument } from "htmlparser2";
 import type { ChildNode, Element } from "domhandler";
 import type { ReactNode } from "react";
-import { Linking, Text, View } from "react-native";
+import { Linking, View } from "react-native";
+import { Text } from "@/components/text";
 import { decodeEntities } from "@/lib/html";
 
 /**

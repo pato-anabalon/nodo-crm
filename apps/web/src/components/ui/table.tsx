@@ -59,10 +59,11 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
     <thead
       data-slot="table-header"
       className={cn(
-        // The header stops competing with the rows: a tinted band, smaller,
-        // spaced and quiet. It used to be the same size and weight as the data,
-        // so it read as one more row.
-        "bg-field [&_tr]:border-b [&_th]:text-xs [&_th]:font-normal [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-muted-foreground", className)}
+        // The header stops competing with the rows by colour, not by size: the
+        // kit's grey medium words over one line, against rows whose subject is
+        // semibold and dark. It used to be the same weight and colour as the
+        // data, so it read as one more row.
+        "[&_tr]:border-b [&_th]:font-medium [&_th]:text-muted-foreground", className)}
       {...props}
     />
   )
@@ -114,7 +115,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-9 px-4 text-left align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "h-11 px-4 text-left align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props}

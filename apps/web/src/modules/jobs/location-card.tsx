@@ -59,7 +59,7 @@ export function JobLocationCard({
     : t(hasAddress ? "notFoundYet" : "noPlace");
 
   return (
-    <section className="space-y-3 rounded-xl border bg-card p-4">
+    <section className="space-y-3 rounded-2xl border border-muted bg-card shadow-card dark:border-border p-4">
       <div className="flex flex-wrap items-center gap-2">
         <MapPin className="size-5 text-muted-foreground" />
         <h2 className="font-semibold">{t("title")}</h2>
@@ -132,7 +132,7 @@ export function JobLocationCard({
 export function JobLocationView({ point, radiusM }: { point: Point; radiusM: number }) {
   const t = useTranslations("jobs.location");
   return (
-    <section className="space-y-3 rounded-xl border bg-card p-4">
+    <section className="space-y-3 rounded-2xl border border-muted bg-card shadow-card dark:border-border p-4">
       <div className="flex flex-wrap items-center gap-2">
         <MapPin className="size-5 text-muted-foreground" />
         <h2 className="font-semibold">{t("title")}</h2>

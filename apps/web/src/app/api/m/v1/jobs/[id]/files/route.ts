@@ -1,5 +1,6 @@
 import { fileFilterFromParam, matchesFilter } from "@nodo/core/jobs/files";
-import { folderTrail } from "@/modules/jobs/folders";
+import { canTouch } from "@nodo/core/jobs/rules";
+import { folderPaths, folderTrail } from "@/modules/jobs/folders";
 import { allJobFiles, folderContents, jobFolders, registerFiles } from "@/modules/jobs/files-service";
 import { jobIn } from "@/modules/mobile/jobs/guard";
 import { fileRegisterSchema } from "@/modules/mobile/jobs/schemas";
@@ -10,6 +11,9 @@ import { mobileRoute, MobileError, notFound } from "@/modules/mobile/route";
  * Docs & Files, as the web's page reads it: what sits in a folder (`?folder=`,
  * the top without one), with the trail above it — or, with `?kind=images`,
  * `videos` or `documents`, every file of that kind wherever it is filed.
+ * Whether each folder and file may be renamed, moved or deleted comes as a
+ * flag, and `paths` is every folder of the job by its full path — what a
+ * move is chosen from.
  */
 export const GET = mobileRoute({
   permission: "files.read",
@@ -34,8 +38,17 @@ export const GET = mobileRoute({
         fileCount: folder._count.files,
         folderCount: folder._count.children,
         updatedAt: folder.updatedAt.toISOString(),
+        canUpdate: canTouch(ctx.user.id, ctx.permissions, "files.update", folder.createdById),
+        canDelete: canTouch(ctx.user.id, ctx.permissions, "files.delete", folder.createdById),
       })),
-      files: contents.files.map((file) => ({ ...fileView(file), uploadedBy: file.uploadedBy })),
+      files: contents.files.map((file) => ({
+        ...fileView(file),
+        folderId: file.folderId,
+        uploadedBy: file.uploadedBy,
+        canUpdate: canTouch(ctx.user.id, ctx.permissions, "files.update", file.uploadedById),
+        canDelete: canTouch(ctx.user.id, ctx.permissions, "files.delete", file.uploadedById),
+      })),
+      paths: folderPaths(allFolders),
     };
   },
 });

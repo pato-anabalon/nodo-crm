@@ -80,7 +80,7 @@ export default async function PersonTimesheetPage({
           </Button>
         ) : null}
         <div className="min-w-0 flex-1 space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight break-words">{personName}</h1>
+          <h1 className="text-title-2 break-words">{personName}</h1>
           <p className="text-sm text-muted-foreground">{person.email}</p>
         </div>
         {canCorrect ? (

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cn } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
 import { can, requireCompanyContext } from "@/lib/auth/session";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -72,7 +73,7 @@ export default async function ReportsPage({
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-title-2">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -193,36 +194,32 @@ async function StatsPanel({ params }: { params: Params }) {
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-      {tiles.map((tile) => (
-        <Card key={tile.key}>
-          <CardContent>
+    // One card cut into cells, the kit's statistics strip, as on the overview.
+    // The cells sit a pixel apart on the border's colour, so the lines between
+    // them follow however many fit in a row; the fifth spans the last row of
+    // two rather than leaving a hole.
+    <Card className="gap-0 overflow-hidden py-0">
+      <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-5">
+        {tiles.map((tile, index) => (
+          <div
+            key={tile.key}
+            className={cn("min-w-0 space-y-1 bg-card p-5", index === tiles.length - 1 && "sm:col-span-2 lg:col-span-1")}
+          >
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               {tile.color ? (
-                <span
-                  aria-hidden
-                  className="size-2.5 rounded-[2px]"
-                  style={{ background: tile.color }}
-                />
+                <span aria-hidden className="size-2.5 rounded-[2px]" style={{ background: tile.color }} />
               ) : null}
               {t(tile.key)}
             </p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {show(tile.bucket)}
+            <p className="truncate text-title-2 tabular-nums">{show(tile.bucket)}</p>
+            <p className="text-xs text-muted-foreground">{t("quoteCount", { count: tile.bucket.count })}</p>
+            <p className="pt-1">
+              <Delta change={percentChange(pick(tile.bucket), pick(tile.was))} previousLabel={before.label} />
             </p>
-            <p className="text-xs text-muted-foreground">
-              {t("quoteCount", { count: tile.bucket.count })}
-            </p>
-            <p className="mt-2">
-              <Delta
-                change={percentChange(pick(tile.bucket), pick(tile.was))}
-                previousLabel={before.label}
-              />
-            </p>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+          </div>
+        ))}
+      </div>
+    </Card>
   );
 }
 
@@ -280,7 +277,7 @@ async function BreakdownPanel({ params }: { params: Params }) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="text-base">{t("breakdownTitle")}</CardTitle>
+        <CardTitle>{t("breakdownTitle")}</CardTitle>
         <p className="text-xs text-muted-foreground">
           {display === "average" ? t("breakdownHintAverage") : t("breakdownHint")}
         </p>
@@ -353,7 +350,7 @@ async function TrendPanel({ params }: { params: Params }) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="text-base">{t("trendTitle")}</CardTitle>
+        <CardTitle>{t("trendTitle")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <TrendChart points={series} format={format} />
@@ -372,7 +369,7 @@ async function FunnelPanel({ params }: { params: Params }) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="text-base">{t("funnel.title")}</CardTitle>
+        <CardTitle>{t("funnel.title")}</CardTitle>
         <p className="text-xs text-muted-foreground">{t("funnel.hint")}</p>
       </CardHeader>
       <CardContent>
@@ -393,7 +390,7 @@ async function TimingPanel({ params }: { params: Params }) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="text-base">{t("title")}</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <p className="text-xs text-muted-foreground">{t("hint")}</p>
       </CardHeader>
       <CardContent>
@@ -418,7 +415,7 @@ async function RepPanel({ params }: { params: Params }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{t("title")}</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
       </CardHeader>
       <CardContent>
         <RepTable

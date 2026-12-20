@@ -43,7 +43,7 @@ export function ReviewRequestCard({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t("title")}</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <dl className="text-sm">

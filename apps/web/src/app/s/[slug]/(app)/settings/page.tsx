@@ -229,7 +229,7 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <h1 className="text-title-2">{t("title")}</h1>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </div>
 
@@ -252,15 +252,15 @@ export default async function SettingsPage() {
 
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-2">
-      <h2 className="font-mono text-2xs tracking-wider text-muted-foreground uppercase">
+    <section className="space-y-3">
+      <h2 className="text-label text-muted-foreground">
         {label}
       </h2>
       {/*
         `auto-fit` rather than a column count: three across on a desktop, two on
         a tablet, one on a phone, with no breakpoints to maintain.
       */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
     </section>
   );
 }
@@ -272,21 +272,24 @@ function SettingCard({ entry, dashed }: { entry: Entry; dashed?: boolean }) {
     <Link
       href={entry.href}
       className={cn(
-        "flex flex-col gap-2 rounded-xl border bg-card p-4 transition-colors",
-        "hover:border-foreground/20 hover:shadow-sm",
-        dashed && "border-dashed",
+        "flex flex-col gap-3 rounded-2xl border border-muted bg-card p-5 shadow-card transition-shadow dark:border-border",
+        "hover:shadow-raised",
+        dashed && "border-dashed border-border shadow-none",
       )}
     >
-      <span className="flex items-center gap-2.5">
-        <Icon className="size-4 shrink-0 text-muted-foreground" />
-        <span className="text-sm font-medium">{entry.title}</span>
+      {/* The icon in a chip of the company's colour, as on the job's tools. */}
+      <span className="flex items-center gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-[var(--brand-ink)]">
+          <Icon className="size-[18px]" />
+        </span>
+        <span className="text-callout font-semibold">{entry.title}</span>
       </span>
 
       <p className="text-xs leading-relaxed text-muted-foreground">{entry.description}</p>
 
       <span
         className={cn(
-          "mt-auto border-t pt-2 text-xs",
+          "mt-auto border-t pt-3 text-xs",
           entry.filled ? "font-medium text-foreground" : "text-muted-foreground italic",
         )}
       >

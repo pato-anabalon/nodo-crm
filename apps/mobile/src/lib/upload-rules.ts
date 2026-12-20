@@ -129,3 +129,23 @@ export function blobPut(grant: UploadGrant, size: number): { url: string; header
 export function storeIdOf(clientToken: string): string {
   return clientToken.split("_")[3] ?? "";
 }
+
+/**
+ * Where a batch of uploads stands, for the line over the list: how many there
+ * are, how many are up, how many failed and are waiting for a retry, and how
+ * far along the whole batch is — each file counted by its own fraction, a
+ * failed one left out, so a single file failing doesn't stop the bar short.
+ */
+export function uploadSummary(items: { status: "uploading" | "done" | "failed"; progress: number }[]) {
+  const done = items.filter((item) => item.status === "done").length;
+  const failed = items.filter((item) => item.status === "failed").length;
+  const counted = items.filter((item) => item.status !== "failed");
+  const sum = counted.reduce((total, item) => total + (item.status === "done" ? 1 : Math.min(1, Math.max(0, item.progress))), 0);
+  return {
+    total: items.length,
+    done,
+    failed,
+    uploading: items.length - done - failed,
+    fraction: counted.length ? sum / counted.length : 0,
+  };
+}

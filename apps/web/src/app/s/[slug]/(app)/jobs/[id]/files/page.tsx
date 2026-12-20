@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ChevronRight, LayoutGrid, List } from "lucide-react";
+import { ChevronRight, LayoutGrid, List } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { JobHeader } from "@/modules/jobs/job-header";
 import { can } from "@/lib/auth/session";
-import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { formatBytes } from "@/modules/documents/constants";
@@ -179,17 +179,7 @@ export default async function JobFilesPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={`/jobs/${job.id}`} aria-label={t("backToJob", { name: job.name })}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-          <p className="truncate text-sm text-muted-foreground">{job.name}</p>
-        </div>
-      </div>
+      <JobHeader job={job} title={t("title")} trail={[{ label: t("title") }]} />
 
       {/* Dropping on a folder moves a file; a filter spreads the job's files over every folder, so there is no "here" to drop them in. */}
       <FileDndProvider enabled={!filter} onMove={moveFileToAction}>

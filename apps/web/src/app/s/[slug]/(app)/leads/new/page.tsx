@@ -1,8 +1,6 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth/session";
-import { Button } from "@/components/ui/button";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { LeadForm } from "@/modules/leads/lead-form";
 import { createLeadAction } from "@/modules/leads/actions";
 import { searchContactsAction } from "@/modules/contacts/actions";
@@ -16,7 +14,7 @@ export async function generateMetadata() {
 
 export default async function NuevoLeadPage() {
   const ctx = await requirePermission("leads.create");
-  const t = await getTranslations("leads");
+  const [t, tCommon] = await Promise.all([getTranslations("leads"), getTranslations("common")]);
 
   const canAssign = ctx.permissions.has("leads.assign");
   const members = canAssign ? await listCompanyMembers(ctx) : [];
@@ -24,13 +22,12 @@ export default async function NuevoLeadPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon">
-          <Link href="/leads" aria-label={t("backToLeads")}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <h1 className="text-2xl font-semibold tracking-tight">{t("new")}</h1>
+      <div className="space-y-1">
+        <h1 className="text-title-2">{t("new")}</h1>
+        <Breadcrumbs
+          label={tCommon("breadcrumbs")}
+          items={[{ label: t("title"), href: "/leads" }, { label: t("new") }]}
+        />
       </div>
 
       <LeadForm

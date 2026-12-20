@@ -72,7 +72,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
         title={
           <span className="flex flex-wrap items-center gap-2">
             {template.name}
-            {!template.active ? <Badge variant="secondary">{t("retiredBadge")}</Badge> : null}
+            {!template.active ? <Badge variant="neutral">{t("retiredBadge")}</Badge> : null}
           </span>
         }
         subtitle={template.description ?? t("detail.subtitle")}
@@ -100,7 +100,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">
+          <CardTitle>
             {bySections ? tQuotes("form.sections") : tQuotes("form.lines")}
           </CardTitle>
         </CardHeader>
@@ -169,12 +169,12 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t("detail.texts")}</CardTitle>
+          <CardTitle>{t("detail.texts")}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 text-sm">
           {texts.map((text) => (
             <div key={text.label} className="space-y-1.5">
-              <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              <h3 className="text-label text-muted-foreground">
                 {text.label}
               </h3>
               {text.html ? (
@@ -193,7 +193,7 @@ export default async function TemplatePage({ params }: { params: Promise<{ id: s
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-0.5">
-      <p className="text-2xs font-medium tracking-wide text-muted-foreground uppercase">
+      <p className="text-label text-muted-foreground">
         {label}
       </p>
       <p className="break-words">{value}</p>

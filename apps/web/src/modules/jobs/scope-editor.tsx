@@ -46,7 +46,7 @@ export function ScopeLine({
 
   if (editing && update) {
     return (
-      <li className="rounded-xl border bg-card p-4">
+      <li className="rounded-2xl border border-muted bg-card shadow-card dark:border-border p-4">
         <ScopeForm
           action={update}
           defaults={{ title, body }}
@@ -58,7 +58,7 @@ export function ScopeLine({
   }
 
   return (
-    <li className="rounded-xl border bg-card p-4">
+    <li className="rounded-2xl border border-muted bg-card shadow-card dark:border-border p-4">
       <div className="flex items-start justify-between gap-3">
         <h2 className="min-w-0 font-semibold">{title}</h2>
         <div className="flex shrink-0 items-center">
@@ -105,7 +105,7 @@ export function AddScopeLine({ action }: { action: FormAction }) {
     );
   }
   return (
-    <div className="rounded-xl border bg-card p-4">
+    <div className="rounded-2xl border border-muted bg-card shadow-card dark:border-border p-4">
       <ScopeForm action={action} defaults={{ title: "", body: null }} submitLabel={t("add")} onDone={() => setOpen(false)} />
     </div>
   );

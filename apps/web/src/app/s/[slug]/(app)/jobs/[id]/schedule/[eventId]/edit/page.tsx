@@ -1,10 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { JobHeader } from "@/modules/jobs/job-header";
 import { can } from "@/lib/auth/session";
 import { wallClock } from "@nodo/core/zoned-time";
-import { Button } from "@/components/ui/button";
 import { requireJobContext } from "@/modules/jobs/access";
 import { dayKey } from "@/modules/jobs/schemas";
 import { updateEventAction } from "@/modules/jobs/schedule/actions";
@@ -31,17 +29,11 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={back} aria-label={t("backToEvent")}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("editEvent")}</h1>
-          <p className="truncate text-sm text-muted-foreground">{job.name}</p>
-        </div>
-      </div>
+      <JobHeader
+        job={job}
+        title={t("editEvent")}
+        trail={[{ label: t("title"), href: `/jobs/${job.id}/schedule` }, { label: event.title, href: back }, { label: t("editEvent") }]}
+      />
       <EventForm
         action={updateEventAction.bind(null, event.id)}
         people={people}

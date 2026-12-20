@@ -21,6 +21,7 @@ const KNOWN = new Set([
   "file_too_large",
   "file_heic",
   "upload_failed",
+  "order_stale",
 ]);
 
 export function errorKey(error: unknown): string {

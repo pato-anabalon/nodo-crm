@@ -1,6 +1,7 @@
 import { hexToOklch, oklchToHex } from "@nodo/core/theme/color";
 import { Image } from "expo-image";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/text";
 
 type Company = { name: string; logoUrl: string | null; primaryColor: string };
 

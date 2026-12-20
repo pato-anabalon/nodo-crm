@@ -61,7 +61,7 @@ export default async function ShiftPage({ params }: { params: Promise<{ userId: 
           </Link>
         </Button>
         <div className="min-w-0 space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight break-words">
+          <h1 className="text-title-2 break-words">
             {shift.jobId ? (
               <Link href={`/jobs/${shift.jobId}`} className="hover:underline">
                 {title}
@@ -81,7 +81,7 @@ export default async function ShiftPage({ params }: { params: Promise<{ userId: 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="min-w-0">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">{t("shiftPage.where")}</CardTitle>
+            <CardTitle>{t("shiftPage.where")}</CardTitle>
             <p className="text-sm text-muted-foreground">
               {thinned
                 ? t("shiftPage.trackThinned")
@@ -132,7 +132,7 @@ export default async function ShiftPage({ params }: { params: Promise<{ userId: 
 
         <Card className="min-w-0">
           <CardHeader className="pb-3">
-            <CardTitle className="text-base">{t("shiftPage.history")}</CardTitle>
+            <CardTitle>{t("shiftPage.history")}</CardTitle>
           </CardHeader>
           <CardContent>
             <History t={t} entry={entry} timezone={timezone} formatLocale={formatLocale} />
@@ -145,7 +145,7 @@ export default async function ShiftPage({ params }: { params: Promise<{ userId: 
           {canCorrectTimes ? (
             <Card className="min-w-0">
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">{t("corrections.correctTitle")}</CardTitle>
+                <CardTitle>{t("corrections.correctTitle")}</CardTitle>
                 <p className="text-sm text-muted-foreground">{t("corrections.correctDescription")}</p>
               </CardHeader>
               <CardContent>
@@ -161,7 +161,7 @@ export default async function ShiftPage({ params }: { params: Promise<{ userId: 
           ) : null}
           <Card className="min-w-0 self-start">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t("corrections.deleteTitle")}</CardTitle>
+              <CardTitle>{t("corrections.deleteTitle")}</CardTitle>
               <p className="text-sm text-muted-foreground">{t("corrections.deleteHint")}</p>
             </CardHeader>
             <CardContent>

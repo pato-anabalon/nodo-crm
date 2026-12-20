@@ -128,7 +128,7 @@ export function FileBrowser({
   const menuProps = { moveTargets, onRenameFile, onMoveFile, onDeleteFile };
 
   if (folders.length === 0 && files.length === 0) {
-    return <p className="rounded-lg border border-dashed p-8 text-center text-sm italic text-muted-foreground">{emptyLabel}</p>;
+    return <p className="rounded-2xl border border-dashed p-8 text-center text-sm italic text-muted-foreground">{emptyLabel}</p>;
   }
 
   return (
@@ -143,7 +143,7 @@ export function FileBrowser({
                     <li
                       ref={ref}
                       className={cn(
-                        "group relative rounded-lg border bg-card transition-colors hover:bg-accent/40",
+                        "group relative rounded-xl border border-muted bg-card shadow-card dark:border-border transition-colors hover:bg-panel",
                         over && "border-primary bg-primary/10 ring-2 ring-primary",
                       )}
                     >
@@ -165,7 +165,7 @@ export function FileBrowser({
           {files.length > 0 ? (
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {files.map((file) => (
-                <li key={file.id} className="group relative overflow-hidden rounded-lg border bg-card">
+                <li key={file.id} className="group relative overflow-hidden rounded-xl border border-muted bg-card shadow-card dark:border-border">
                   <DraggableFile file={draggedFile(file)}>
                   <button
                     type="button"

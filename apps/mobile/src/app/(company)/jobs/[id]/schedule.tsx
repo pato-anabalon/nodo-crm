@@ -1,25 +1,29 @@
 import { addDays } from "@nodo/core/jobs/schedule/calendar";
 import { dayIn } from "@nodo/core/jobs/timeline";
-import { Link, useLocalSearchParams } from "expo-router";
-import { ChevronLeft, ChevronRight, Diamond, ListChecks } from "lucide-react-native";
+import { Link, router, Stack, useLocalSearchParams } from "expo-router";
+import { ChevronLeft, ChevronRight, Diamond, ListChecks, Plus } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { Text } from "@/components/text";
+import { SectionsSkeleton } from "@/components/skeleton";
 import { useTranslations } from "use-intl";
 import { AvatarStack } from "@/components/avatars";
-import { Failed, Loading } from "@/components/screen";
+import { Failed, HeaderButton } from "@/components/screen";
 import { agendaDays, type AgendaEntry } from "@/lib/agenda";
 import { useColor } from "@/lib/brand";
 import { useErrorText } from "@/lib/errors";
 import { formatDay, formatDayHeading, formatTime } from "@/lib/format";
-import { useMe, useSchedule } from "@/lib/queries";
+import { canOn, useJob, useMe, useSchedule } from "@/lib/queries";
+import { usePullRefresh } from "@/lib/pull-refresh";
+import { cardShadow } from "@/lib/surface";
 
 /** Four weeks at a time, as the server's window and the web's agenda both are. */
 const WINDOW_DAYS = 28;
 
 /**
  * The job's schedule as an agenda: four weeks from today, only the days with
- * something on them, and to-dos falling due beside the events. Read only — the
- * schedule is planned on the web, where the calendar has room.
+ * something on them, and to-dos falling due beside the events. An event opens
+ * on its own screen; the header adds one.
  */
 export default function ScheduleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -32,50 +36,70 @@ export default function ScheduleScreen() {
   const [from, setFrom] = useState(today);
   const to = addDays(from, WINDOW_DAYS - 1);
   const schedule = useSchedule(id, from, to);
+  const pull = usePullRefresh(() => schedule.refetch());
+  const job = useJob(id);
   const spinner = useColor("muted-foreground");
+  const header = (
+    <Stack.Screen
+      options={{
+        headerRight: canOn(job.data, "schedule.create")
+          ? () => (
+              <HeaderButton
+                icon={Plus}
+                label={t("jobs.schedule.newEvent")}
+                onPress={() => router.push({ pathname: "/jobs/[id]/events/new", params: { id } })}
+              />
+            )
+          : undefined,
+      }}
+    />
+  );
 
-  if (schedule.isPending) return <Loading />;
+  if (schedule.isPending || job.isPending) return <SectionsSkeleton pager />;
   if (!schedule.data) return <Failed text={errorText(schedule.error)} retry={() => schedule.refetch()} retryLabel={t("mobile.retry")} />;
 
   const days = agendaDays(schedule.data);
   const range = t("jobs.dateRange", { start: formatDay(from, formatLocale), end: formatDay(to, formatLocale) });
 
   return (
-    <ScrollView
-      contentContainerClassName="gap-section px-gutter pb-section pt-stack"
-      refreshControl={<RefreshControl refreshing={schedule.isRefetching} onRefresh={() => void schedule.refetch()} tintColor={spinner} />}
-    >
-      <Pager
-        range={range}
-        busy={schedule.isPlaceholderData}
-        onEarlier={() => setFrom(addDays(from, -WINDOW_DAYS))}
-        onLater={() => setFrom(addDays(from, WINDOW_DAYS))}
-        onToday={from === today ? undefined : () => setFrom(today)}
-      />
-      {days.length === 0 ? (
-        <Text className="text-center text-callout text-muted-foreground">{t("jobs.schedule.agendaEmpty", { range })}</Text>
-      ) : (
-        days.map(({ day, entries }) => (
-          <View key={day} className="gap-stack">
-            <Text className={`text-label uppercase ${day === today ? "text-brand-ink" : "text-muted-foreground"}`}>
-              {day === today ? `${t("jobs.schedule.today")} · ` : ""}
-              {formatDayHeading(day, formatLocale)}
-            </Text>
-            <View className="overflow-hidden rounded-xl border border-border bg-card">
-              {entries.map((entry, index) => (
-                <Entry
-                  key={entry.kind === "event" ? entry.event.id : `todo-${entry.todo.id}`}
-                  entry={entry}
-                  first={index === 0}
-                  formatLocale={formatLocale}
-                  timeZone={timeZone}
-                />
-              ))}
+    <>
+      {header}
+      <ScrollView
+        contentContainerClassName="gap-section px-gutter pb-section pt-stack"
+        refreshControl={<RefreshControl {...pull} tintColor={spinner} />}
+      >
+        <Pager
+          range={range}
+          busy={schedule.isPlaceholderData}
+          onEarlier={() => setFrom(addDays(from, -WINDOW_DAYS))}
+          onLater={() => setFrom(addDays(from, WINDOW_DAYS))}
+          onToday={from === today ? undefined : () => setFrom(today)}
+        />
+        {days.length === 0 ? (
+          <Text className="text-center text-callout text-muted-foreground">{t("jobs.schedule.agendaEmpty", { range })}</Text>
+        ) : (
+          days.map(({ day, entries }) => (
+            <View key={day} className="gap-stack">
+              <Text className={`text-label ${day === today ? "text-brand-ink" : "text-muted-foreground"}`}>
+                {day === today ? `${t("jobs.schedule.today")} · ` : ""}
+                {formatDayHeading(day, formatLocale)}
+              </Text>
+              <View className="overflow-hidden rounded-xl border border-muted bg-card" style={cardShadow}>
+                {entries.map((entry, index) => (
+                  <Entry
+                    key={entry.kind === "event" ? entry.event.id : `todo-${entry.todo.id}`}
+                    entry={entry}
+                    first={index === 0}
+                    formatLocale={formatLocale}
+                    timeZone={timeZone}
+                  />
+                ))}
+              </View>
             </View>
-          </View>
-        ))
-      )}
-    </ScrollView>
+          ))
+        )}
+      </ScrollView>
+    </>
   );
 }
 
@@ -97,7 +121,12 @@ function Pager({
 
   return (
     <View className="flex-row items-center gap-1">
-      <Pressable accessibilityRole="button" accessibilityLabel={t("earlier")} onPress={onEarlier} className="size-12 items-center justify-center rounded-xl active:bg-muted">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t("earlier")}
+        onPress={onEarlier}
+        className="size-12 items-center justify-center rounded-xl active:bg-muted"
+      >
         <ChevronLeft size={22} color={icon} />
       </Pressable>
       <View className="flex-1 items-center gap-0.5">
@@ -108,7 +137,12 @@ function Pager({
           </Pressable>
         ) : null}
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={t("later")} onPress={onLater} className="size-12 items-center justify-center rounded-xl active:bg-muted">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t("later")}
+        onPress={onLater}
+        className="size-12 items-center justify-center rounded-xl active:bg-muted"
+      >
         <ChevronRight size={22} color={icon} />
       </Pressable>
     </View>
@@ -138,26 +172,38 @@ function Entry({ entry, first, formatLocale, timeZone }: { entry: AgendaEntry; f
 
   const { event } = entry;
   const when = [
-    entry.multiDay ? t("jobs.dateRange", { start: formatDay(event.startsOn, formatLocale), end: formatDay(event.endsOn, formatLocale) }) : null,
+    entry.multiDay
+      ? t("jobs.dateRange", { start: formatDay(event.startsOn, formatLocale), end: formatDay(event.endsOn, formatLocale) })
+      : null,
     event.allDay || !event.startsAt
       ? entry.multiDay
         ? null
         : t("jobs.schedule.allDay")
-      : [event.startsAt, event.endsAt].filter((iso): iso is string => iso !== null).map((iso) => formatTime(iso, formatLocale, timeZone)).join(" – "),
+      : [event.startsAt, event.endsAt]
+          .filter((iso): iso is string => iso !== null)
+          .map((iso) => formatTime(iso, formatLocale, timeZone))
+          .join(" – "),
     entry.continues ? t("mobile.schedule.continues") : null,
   ].filter(Boolean);
 
   return (
-    <View className={`gap-1.5 px-card-pad py-3 ${rule}`}>
-      <View className="flex-row items-start gap-2">
-        {event.milestone ? <Diamond size={16} color={icon} style={{ marginTop: 3 }} accessibilityLabel={t("jobs.schedule.milestone")} /> : null}
-        <Text className="flex-1 text-headline text-card-foreground">{event.title}</Text>
-      </View>
-      <Text className="text-footnote text-muted-foreground">
-        {when.join(" · ")}
-        {event.comments ? ` · ${t("jobs.schedule.commentCount", { count: event.comments })}` : ""}
-      </Text>
-      {event.participants.length ? <AvatarStack people={event.participants} max={5} size={24} /> : null}
-    </View>
+    <Link href={{ pathname: "/events/[id]", params: { id: event.id } }} asChild>
+      <Pressable accessibilityRole="button" className={`flex-row items-center gap-3 px-card-pad py-3 active:bg-muted ${rule}`}>
+        <View className="flex-1 gap-1.5">
+          <View className="flex-row items-start gap-2">
+            {event.milestone ? (
+              <Diamond size={16} color={icon} style={{ marginTop: 3 }} accessibilityLabel={t("jobs.schedule.milestone")} />
+            ) : null}
+            <Text className="flex-1 text-headline text-card-foreground">{event.title}</Text>
+          </View>
+          <Text className="text-footnote text-muted-foreground">
+            {when.join(" · ")}
+            {event.comments ? ` · ${t("jobs.schedule.commentCount", { count: event.comments })}` : ""}
+          </Text>
+          {event.participants.length ? <AvatarStack people={event.participants} max={5} size={24} /> : null}
+        </View>
+        <ChevronRight size={18} color={chevron} />
+      </Pressable>
+    </Link>
   );
 }

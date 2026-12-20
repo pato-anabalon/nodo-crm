@@ -1,13 +1,19 @@
 import { ImageResponse } from "next/og";
-import { MARK_SIZE, markSvg, svgDataUri } from "@/modules/marketing/brand-mark";
+import { MARK, markSvg } from "@nodo/tokens/mark";
+import { svgDataUri } from "@/modules/marketing/brand-mark";
 
-export const size = { width: MARK_SIZE, height: MARK_SIZE };
+const SIZE = 32;
+export const size = { width: SIZE, height: SIZE };
 export const contentType = "image/png";
 
-/** The tab's icon: the pixel Sky Tower, one pixel of the drawing to one of the image. */
+/**
+ * The tab's icon: Nodo CRM's mark on its violet tile, the same geometry the
+ * app's icon is rendered from (`@nodo/tokens/mark`). Rounded here, since a
+ * browser tab doesn't round it the way a phone does.
+ */
 export default function Icon() {
   return new ImageResponse(
-    <img src={svgDataUri(markSvg())} width={MARK_SIZE} height={MARK_SIZE} alt="" />,
+    <img src={svgDataUri(markSvg({ size: SIZE, ground: MARK.violet, rounded: true }))} width={SIZE} height={SIZE} alt="" />,
     size,
   );
 }

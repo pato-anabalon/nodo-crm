@@ -12,7 +12,7 @@ import { mobileRoute, MobileError } from "@/modules/mobile/route";
  * today without them), laid out by the app as an agenda. Events carry their
  * days and, when timed, their instants — the same shape every view on the web
  * draws from — and to-dos falling due come beside them for whoever reads
- * to-dos. Read only in v1.
+ * to-dos. An event opens at `/events/<id>`.
  */
 export const GET = mobileRoute({
   permission: "schedule.read",

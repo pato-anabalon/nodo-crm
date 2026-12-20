@@ -1,23 +1,28 @@
 import type { ChatSegment } from "@nodo/core/jobs/chat/text";
 import * as WebBrowser from "expo-web-browser";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
-import { ArrowUp } from "lucide-react-native";
 import { memo, useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
+import { Text, TextInput } from "@/components/text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslations } from "use-intl";
+import { ChatSkeleton } from "@/components/skeleton";
 import { AttachButton, AttachmentStrip } from "@/components/attachments";
+import { useDialog } from "@/components/dialog";
 import { Avatar, personName } from "@/components/avatars";
 import { FileGrid } from "@/components/files";
-import { Empty, ErrorText, Failed, Loading } from "@/components/screen";
+import { SendButton } from "@/components/send-button";
+import { Empty, ErrorText, Failed } from "@/components/screen";
 import { useColor } from "@/lib/brand";
 import { chatItems, insertMention, mentionCandidates, type ChatItem } from "@/lib/chat";
 import { useErrorText } from "@/lib/errors";
 import { formatDayHeading, formatTime } from "@/lib/format";
 import { canOn, useChat, useDeleteChat, useJob, useMe, useSendChat } from "@/lib/queries";
+import { haptic } from "@/lib/haptics";
 import { useAttachments } from "@/lib/uploads";
 import { MAX_CHAT_LENGTH } from "@nodo/core/jobs/chat/text";
 import type { Person } from "@/lib/types";
+import { cardShadow, raisedShadow } from "@/lib/surface";
 
 /**
  * The job's chat: quick talk, in plain text with links and mentions, and
@@ -41,6 +46,7 @@ export default function ChatScreen() {
   const chat = useChat(id, live);
   const { data: me } = useMe();
   const remove = useDeleteChat(id);
+  const { confirm } = useDialog();
   const timeZone = me?.company.timezone ?? "UTC";
   const formatLocale = me?.company.formatLocale ?? "en-NZ";
   const items = useMemo(() => chatItems(chat.data, timeZone), [chat.data, timeZone]);
@@ -48,11 +54,16 @@ export default function ChatScreen() {
 
   const confirmDelete = useCallback(
     (messageId: string) =>
-      Alert.alert(t("jobs.chat.deleteTitle"), t("jobs.chat.deleteBody"), [
-        { text: t("mobile.attach.cancel"), style: "cancel" },
-        { text: t("jobs.chat.deleteMessage"), style: "destructive", onPress: () => remove.mutate(messageId) },
-      ]),
-    [remove, t],
+      void confirm({
+        title: t("jobs.chat.deleteTitle"),
+        body: t("jobs.chat.deleteBody"),
+        confirmLabel: t("jobs.chat.deleteMessage"),
+        cancelLabel: t("mobile.attach.cancel"),
+        destructive: true,
+      }).then((yes) => {
+        if (yes) remove.mutate(messageId);
+      }),
+    [confirm, remove, t],
   );
 
   const renderItem = useCallback(
@@ -68,7 +79,7 @@ export default function ChatScreen() {
     [me?.user.id, formatLocale, timeZone, confirmDelete],
   );
 
-  if (chat.isPending) return <Loading />;
+  if (chat.isPending || job.isPending) return <ChatSkeleton />;
   if (!chat.data) return <Failed text={errorText(chat.error)} retry={() => chat.refetch()} retryLabel={t("mobile.retry")} />;
 
   return (
@@ -121,7 +132,7 @@ const Message = memo(function Message({
   return (
     <View className={item.opensRun ? "pt-stack-loose" : "pt-1"}>
       {item.day ? (
-        <Text className="pb-stack pt-stack text-center text-label uppercase text-muted-foreground">
+        <Text className="pb-stack pt-stack text-center text-label text-muted-foreground">
           {formatDayHeading(item.day, formatLocale)}
         </Text>
       ) : null}
@@ -141,7 +152,11 @@ const Message = memo(function Message({
             className={`gap-2 ${message.pending ? "opacity-60" : ""}`}
           >
             {hasText ? (
-              <View className={`rounded-2xl px-3.5 py-2 ${mine ? "bg-primary" : "border border-border bg-card"}`}>
+              <View
+                // The corner by the speaker is tucked in, so a run of bubbles reads as one person's.
+                className={`rounded-2xl px-3.5 py-2 ${mine ? "rounded-br-md bg-primary" : "rounded-bl-md border border-muted bg-card"}`}
+                style={mine ? undefined : cardShadow}
+              >
                 <Segments segments={message.segments} mine={mine} />
               </View>
             ) : null}
@@ -180,7 +195,7 @@ function ReadOnly() {
   const t = useTranslations("jobs.chat");
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ paddingBottom: Math.max(insets.bottom, 12) }} className="border-t border-border bg-card px-gutter pt-3">
+    <View style={{ paddingBottom: Math.max(insets.bottom, 12) }} className="border-t border-muted bg-card px-gutter pt-3">
       <Text className="text-center text-footnote text-muted-foreground">{t("readOnly")}</Text>
     </View>
   );
@@ -192,7 +207,6 @@ function Composer({ jobId, people, me }: { jobId: string; people: Person[]; me: 
   const errorText = useErrorText();
   const insets = useSafeAreaInsets();
   const placeholder = useColor("muted-foreground");
-  const sendInk = useColor("primary-foreground");
   const files = useAttachments(jobId);
   const send = useSendChat(jobId, me);
   const [body, setBody] = useState("");
@@ -204,6 +218,8 @@ function Composer({ jobId, people, me }: { jobId: string; people: Person[]; me: 
   const submit = () => {
     const text = body.trim();
     const uploads = files.ready;
+    // Felt when sent, as the message shows: the server's answer comes with the next poll.
+    haptic("tap");
     setBody("");
     send.mutate(
       { body: text, uploads },
@@ -213,15 +229,15 @@ function Composer({ jobId, people, me }: { jobId: string; people: Person[]; me: 
   };
 
   return (
-    <View style={{ paddingBottom: Math.max(insets.bottom, 8) }} className="gap-2 border-t border-border bg-card px-3 pt-2">
+    <View style={{ paddingBottom: Math.max(insets.bottom, 8) }} className="gap-2 border-t border-muted bg-card px-3 pt-2">
       {mention && mention.people.length ? (
-        <View accessibilityLabel={t("jobs.chat.mentionList")} className="overflow-hidden rounded-xl border border-border bg-popover">
+        <View accessibilityLabel={t("jobs.chat.mentionList")} className="rounded-xl border border-muted bg-popover p-1.5" style={raisedShadow}>
           {mention.people.map((person) => (
             <Pressable
               key={person.id}
               accessibilityRole="button"
               onPress={() => setBody(insertMention(body, mention.start, caret, person))}
-              className="min-h-12 flex-row items-center gap-3 px-3 active:bg-muted"
+              className="min-h-12 flex-row items-center gap-3 rounded-lg px-3 active:bg-muted"
             >
               <Avatar person={person} size={28} />
               <Text className="text-callout text-popover-foreground">{personName(person)}</Text>
@@ -244,16 +260,7 @@ function Composer({ jobId, people, me }: { jobId: string; people: Person[]; me: 
           multiline
           className="max-h-32 min-h-12 flex-1 rounded-2xl border border-input bg-field px-4 py-3 text-body text-foreground"
         />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("jobs.chat.send")}
-          accessibilityState={{ disabled: !ready }}
-          disabled={!ready}
-          onPress={submit}
-          className={`size-12 items-center justify-center rounded-full bg-primary ${ready ? "" : "opacity-40"}`}
-        >
-          {files.busy ? <ActivityIndicator color={sendInk} /> : <ArrowUp size={22} color={sendInk} />}
-        </Pressable>
+        <SendButton label={t("jobs.chat.send")} ready={ready} busy={files.busy} onPress={submit} />
       </View>
     </View>
   );

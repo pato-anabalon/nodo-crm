@@ -35,7 +35,7 @@ export function NewRoleForm({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t("newTitle")}</CardTitle>
+        <CardTitle>{t("newTitle")}</CardTitle>
         <p className="text-sm text-muted-foreground">{t("newSubtitle")}</p>
       </CardHeader>
       <CardContent>

@@ -55,7 +55,7 @@ export function LeadRecipients({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t("title")}</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </CardHeader>
       <CardContent className="space-y-4">

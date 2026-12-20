@@ -34,7 +34,7 @@ export async function RejectionLog({
   return (
     <Card>
       <CardHeader className="gap-1">
-        <CardTitle className="text-base">{t("rejections")}</CardTitle>
+        <CardTitle>{t("rejections")}</CardTitle>
         <p className="text-xs text-muted-foreground">{t("rejectionsBody")}</p>
       </CardHeader>
 

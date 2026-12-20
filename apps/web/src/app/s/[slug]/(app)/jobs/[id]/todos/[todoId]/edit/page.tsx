@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { JobHeader } from "@/modules/jobs/job-header";
 import { can } from "@/lib/auth/session";
-import { Button } from "@/components/ui/button";
 import { requireJobContext } from "@/modules/jobs/access";
 import { jobUploadPrefix } from "@nodo/core/jobs/files";
 import { dayKey } from "@/modules/jobs/schemas";
@@ -33,17 +31,11 @@ export default async function EditTodoPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-start gap-3">
-        <Button asChild variant="ghost" size="icon" className="shrink-0">
-          <Link href={back} aria-label={t("backToTodo")}>
-            <ArrowLeft className="size-4" />
-          </Link>
-        </Button>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("editTodo")}</h1>
-          <p className="truncate text-sm text-muted-foreground">{job.name}</p>
-        </div>
-      </div>
+      <JobHeader
+        job={job}
+        title={t("editTodo")}
+        trail={[{ label: t("title"), href: `/jobs/${job.id}/todos` }, { label: todo.title, href: back }, { label: t("editTodo") }]}
+      />
 
       <TodoEditForm
         action={updateTodoAction.bind(null, todo.id)}

@@ -38,7 +38,7 @@ export function QuoteTracking({
   return (
     <Card className={presence.viewingNow ? "border-primary" : undefined}>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t("title")}</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
       </CardHeader>
 
       <CardContent className="space-y-2 text-sm">

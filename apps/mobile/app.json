@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Nodo",
+    "name": "Nodo CRM",
     "slug": "nodo",
     "scheme": "nodo",
     "version": "0.1.0",
@@ -11,6 +11,11 @@
       "supportsTablet": false,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
+      },
+      "icon": {
+        "light": "./assets/brand/icon.png",
+        "dark": "./assets/brand/icon-dark.png",
+        "tinted": "./assets/brand/icon-tinted.png"
       }
     },
     "android": {
@@ -22,10 +27,24 @@
         "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.FOREGROUND_SERVICE",
         "android.permission.FOREGROUND_SERVICE_LOCATION"
-      ]
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/adaptive-foreground.png",
+        "monochromeImage": "./assets/brand/adaptive-monochrome.png",
+        "backgroundColor": "#6418c3"
+      }
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#6418c3",
+          "image": "./assets/brand/splash.png",
+          "imageWidth": 200,
+          "resizeMode": "contain"
+        }
+      ],
       "expo-status-bar",
       "expo-secure-store",
       "expo-localization",
@@ -36,17 +55,17 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Nodo opens your photos so you can attach them to a job.",
-          "cameraPermission": "Nodo uses the camera so you can photograph the work on a job.",
-          "microphonePermission": "Nodo records sound with the videos you take of a job."
+          "photosPermission": "Nodo CRM opens your photos so you can attach them to a job.",
+          "cameraPermission": "Nodo CRM uses the camera so you can photograph the work on a job.",
+          "microphonePermission": "Nodo CRM records sound with the videos you take of a job."
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Nodo checks that you are on site when you clock in, and records where you clock out.",
-          "locationAlwaysAndWhenInUsePermission": "While you are clocked in, Nodo notices when you leave the job and records your route, so your hours show where the day went. Nothing is recorded off the clock.",
-          "locationAlwaysPermission": "While you are clocked in, Nodo notices when you leave the job and records your route, so your hours show where the day went. Nothing is recorded off the clock.",
+          "locationWhenInUsePermission": "Nodo CRM checks that you are on site when you clock in, and records where you clock out.",
+          "locationAlwaysAndWhenInUsePermission": "While you are clocked in, Nodo CRM notices when you leave the job and records your route, so your hours show where the day went. Nothing is recorded off the clock.",
+          "locationAlwaysPermission": "While you are clocked in, Nodo CRM notices when you leave the job and records your route, so your hours show where the day went. Nothing is recorded off the clock.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
@@ -66,6 +85,7 @@
         "projectId": "92919c65-9152-4727-8a5d-6e03bf3b431d"
       }
     },
-    "owner": "pato.anabalon"
+    "owner": "pato.anabalon",
+    "icon": "./assets/brand/icon.png"
   }
 }

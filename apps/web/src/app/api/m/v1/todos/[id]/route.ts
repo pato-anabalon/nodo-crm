@@ -1,6 +1,6 @@
 import { plainTextToHtml } from "@/lib/rich-text";
 import { dayKey } from "@/modules/jobs/schemas";
-import { findTodo, getTodo, updateTodo } from "@/modules/jobs/todos/service";
+import { deleteTodo, findTodo, getTodo, updateTodo } from "@/modules/jobs/todos/service";
 import { todoSchema } from "@/modules/jobs/todos/schemas";
 import { found, jobIn } from "@/modules/mobile/jobs/guard";
 import { todoUpdateSchema } from "@/modules/mobile/jobs/schemas";
@@ -67,5 +67,15 @@ export const PATCH = mobileRoute({
     });
     if (!outcome.ok) throw outcome.reason === "list" ? new MobileError(404, "not_found") : new MobileError(422, "files_refused");
     return { id: row.id };
+  },
+});
+
+/** The to-do with its comments and files, and its lines on the timeline. */
+export const DELETE = mobileRoute({
+  permission: "todos.delete",
+  handler: async ({ ctx: base, params }) => {
+    const row = found(await findTodo(base, String(params.id)));
+    const { ctx } = await jobIn(base, row.jobId, "todos.delete", "todos.read");
+    await deleteTodo(ctx, row.jobId, row.id);
   },
 });

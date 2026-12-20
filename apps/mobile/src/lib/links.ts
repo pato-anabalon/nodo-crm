@@ -5,7 +5,7 @@
  * Pure, so every shape the server writes is checked without a phone.
  */
 const ROUTES: [RegExp, (...ids: string[]) => string][] = [
-  [/^\/jobs\/([^/]+)\/todos\/lists\/[^/]+$/, (job) => `/jobs/${job}/todos`],
+  [/^\/jobs\/[^/]+\/todos\/lists\/([^/]+)$/, (list) => `/todo-lists/${list}`],
   [/^\/jobs\/[^/]+\/todos\/([^/]+)$/, (todo) => `/todos/${todo}`],
   [/^\/jobs\/([^/]+)\/todos$/, (job) => `/jobs/${job}/todos`],
   [/^\/jobs\/[^/]+\/messages\/([^/]+)$/, (post) => `/posts/${post}`],
@@ -13,8 +13,9 @@ const ROUTES: [RegExp, (...ids: string[]) => string][] = [
   [/^\/jobs\/[^/]+\/confidential\/([^/]+)$/, (post) => `/posts/${post}`],
   [/^\/jobs\/([^/]+)\/confidential$/, (job) => `/jobs/${job}/confidential`],
   [/^\/jobs\/([^/]+)\/chat$/, (job) => `/jobs/${job}/chat`],
-  // An event has no screen of its own in the app; its job's agenda does.
-  [/^\/jobs\/([^/]+)\/schedule(?:\/[^/]+)?$/, (job) => `/jobs/${job}/schedule`],
+  [/^\/jobs\/([^/]+)\/scope$/, (job) => `/jobs/${job}/scope`],
+  [/^\/jobs\/[^/]+\/schedule\/([^/]+)$/, (event) => `/events/${event}`],
+  [/^\/jobs\/([^/]+)\/schedule$/, (job) => `/jobs/${job}/schedule`],
   [/^\/jobs\/([^/]+)\/docs(?:\/.*)?$/, (job) => `/jobs/${job}/files`],
   [/^\/jobs\/([^/]+)$/, (job) => `/jobs/${job}`],
   [/^\/jobs$/, () => "/"],

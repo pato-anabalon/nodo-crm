@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Check, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -86,7 +87,7 @@ export function LeadScheduleForm({
 
       <p className="text-xs text-muted-foreground">{t("hint")}</p>
 
-      <Button type="submit" size="sm" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {t("submit")}
       </Button>
     </form>
@@ -133,21 +134,25 @@ export function LeadScheduledActions({
 
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-medium">{t("pending")}</h3>
-      <ul className="divide-y rounded-lg border bg-background">
+      <h3 className="text-label text-muted-foreground">{t("pending")}</h3>
+      <ul className="divide-y border-y">
         {rows.map((row) => (
-          <li key={row.id} className="flex items-center gap-3 px-3 py-2.5">
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{row.title}</p>
-              <p className={row.overdue ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
-                {row.overdue ? t("overdue", { date: row.dueLabel }) : t("due", { date: row.dueLabel })}
-                {row.assignee ? ` · ${row.assignee}` : ""}
-              </p>
+          <li key={row.id} className="flex items-center gap-3 py-2.5">
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="truncate text-sm font-semibold">{row.title}</p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {row.overdue ? (
+                  <Badge variant="danger">{t("overdue", { date: row.dueLabel })}</Badge>
+                ) : (
+                  <span className="text-xs text-muted-foreground">{t("due", { date: row.dueLabel })}</span>
+                )}
+                {row.assignee ? <Badge variant="neutral">{row.assignee}</Badge> : null}
+              </div>
             </div>
 
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               disabled={pending}
               aria-label={t("done", { title: row.title })}
               onClick={() => run(() => completeAction(row.id, true))}
@@ -157,7 +162,7 @@ export function LeadScheduledActions({
 
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-sm"
               disabled={pending}
               aria-label={t("remove", { title: row.title })}
               onClick={() => run(() => deleteAction(row.id))}

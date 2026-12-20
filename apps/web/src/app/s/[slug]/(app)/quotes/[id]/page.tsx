@@ -1,7 +1,7 @@
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileText, Paperclip } from "lucide-react";
+import { FileText, Paperclip } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { can, requireCompanyContext } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
@@ -64,7 +64,8 @@ import { QuoteTabs } from "@/modules/quotes/quote-tabs";
 import { joinNames } from "@/modules/quotes/recipients";
 import { quoteRanOut } from "@/modules/portal/share";
 import { QuoteReuseCard } from "@/modules/quote-templates/quote-actions";
-import { defaultValidUntil, isQuoteEditable, QUOTE_STATUS_CLASS } from "@/modules/quotes/constants";
+import { defaultValidUntil, isQuoteEditable, QUOTE_STATUS_SOFT_CLASS } from "@/modules/quotes/constants";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { canReopen } from "@/modules/quotes/reopen";
 import { wallClock } from "@nodo/core/zoned-time";
 import { taxIsInTotal } from "@/modules/quotes/totals";
@@ -346,7 +347,7 @@ export default async function QuoteDetailPage({
         quote.lead ? (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{t("columns.customer")}</CardTitle>
+              <CardTitle>{t("columns.customer")}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap items-end gap-x-8 gap-y-3 text-sm">
               {quote.clientCompanyName ? (
@@ -374,7 +375,7 @@ export default async function QuoteDetailPage({
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{t("detail")}</CardTitle>
+            <CardTitle>{t("detail")}</CardTitle>
           </CardHeader>
 
           {quote.pricingMode === PricingMode.SECTIONS ? (
@@ -420,12 +421,12 @@ export default async function QuoteDetailPage({
         {quote.notes || quote.exclusions || quote.terms || quote.termsDocument ? (
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{t("form.notesSection")}</CardTitle>
+              <CardTitle>{t("form.notesSection")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               {quote.notes ? (
                 <div className="space-y-1.5">
-                  <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  <h3 className="text-label text-muted-foreground">
                     {t("form.notes")}
                   </h3>
                   <RichText html={quote.notes} />
@@ -434,7 +435,7 @@ export default async function QuoteDetailPage({
 
               {quote.terms ? (
                 <div className="space-y-1.5">
-                  <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  <h3 className="text-label text-muted-foreground">
                     {t("form.terms")}
                   </h3>
                   <RichText className="text-muted-foreground" html={quote.terms} />
@@ -452,7 +453,7 @@ export default async function QuoteDetailPage({
 
               {quote.exclusions ? (
                 <div className="space-y-1.5">
-                  <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  <h3 className="text-label text-muted-foreground">
                     {t("form.exclusions")}
                   </h3>
                   <RichText className="text-muted-foreground" html={quote.exclusions} />
@@ -469,7 +470,7 @@ export default async function QuoteDetailPage({
       <div>
         <Card className="lg:sticky lg:top-6">
           <CardHeader>
-            <CardTitle className="text-base">{t("form.totals")}</CardTitle>
+            <CardTitle>{t("form.totals")}</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="space-y-1.5 text-sm">
@@ -484,7 +485,9 @@ export default async function QuoteDetailPage({
                   value={maskedMoney(Number(quote.taxAmount))}
                 />
               ) : null}
-              <div className="flex items-center justify-between border-t pt-2 text-base font-semibold">
+              {/* The figure the quote is for, at the size the kit gives a card's
+                  headline number. */}
+              <div className="flex items-baseline justify-between border-t pt-3 text-headline">
                 <dt>{t("form.total")}</dt>
                 <dd className="tabular-nums">{maskedMoney(Number(quote.total))}</dd>
               </div>
@@ -610,32 +613,33 @@ export default async function QuoteDetailPage({
       ) : null}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-start gap-3">
-          <Button asChild variant="ghost" size="icon">
-            <Link href="/quotes" aria-label={t("backToQuotes")}>
-              <ArrowLeft className="size-4" />
-            </Link>
-          </Button>
-          <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight">{quote.title}</h1>
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span className="font-mono text-xs">{reference}</span>
-              <Badge variant="outline" className={QUOTE_STATUS_CLASS[quote.status]}>
-                {t(`status.${quote.status}`)}
-              </Badge>
-              {job?.status === "COMPLETED" ? (
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--status-accepted-text)]">
-                  <CheckCircle2 className="size-3.5" />
-                  {t("jobCompleted")}
-                </span>
-              ) : null}
-              {quote.lead ? (
-                <Link href={`/leads/${quote.lead.id}`} className="hover:underline">
-                  · {quote.lead.title}
-                </Link>
-              ) : null}
-            </div>
+        {/* The kit's page header: the title with its state beside it, and the
+            path under it — which is also the way back to the list. */}
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-title-2">{quote.title}</h1>
+            <Badge variant="outline" className={QUOTE_STATUS_SOFT_CLASS[quote.status]}>
+              {t(`status.${quote.status}`)}
+            </Badge>
+            {job?.status === "COMPLETED" ? (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--status-accepted-text)]">
+                <CheckCircle2 className="size-3.5" />
+                {t("jobCompleted")}
+              </span>
+            ) : null}
           </div>
+          <Breadcrumbs
+            label={tCommon("breadcrumbs")}
+            items={[
+              { label: t("title"), href: "/quotes" },
+              { label: <span className="font-medium text-[var(--brand-ink)]">{reference}</span> },
+            ]}
+          />
+          {quote.lead ? (
+            <Link href={`/leads/${quote.lead.id}`} className="text-sm text-muted-foreground hover:text-foreground hover:underline">
+              {quote.lead.title}
+            </Link>
+          ) : null}
         </div>
 
         {/* The owner select and the actions share the right-hand side; on a phone
@@ -714,7 +718,7 @@ async function QuoteEmails({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t("sentTitle")}</CardTitle>
+        <CardTitle>{t("sentTitle")}</CardTitle>
       </CardHeader>
       <CardContent>
         <ol className="space-y-2 text-sm">
@@ -769,7 +773,7 @@ async function QuoteEvents({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t("events")}</CardTitle>
+        <CardTitle>{t("events")}</CardTitle>
       </CardHeader>
       <CardContent>
         {events.length === 0 ? (
@@ -866,7 +870,7 @@ async function AcceptanceCard({
   return (
     <Card>
       <CardHeader className="pb-3">
-        <CardTitle className="text-base">
+        <CardTitle>
           {t("acceptedBy", { name: acceptance.acceptedByName })}
         </CardTitle>
       </CardHeader>
@@ -878,7 +882,7 @@ async function AcceptanceCard({
         </p>
 
         <div className="space-y-1">
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          <p className="text-label text-muted-foreground">
             {t("acceptanceStatement")}
           </p>
           <p className="rounded-md bg-muted/50 p-2 text-xs">{acceptance.statementText}</p>
@@ -918,7 +922,7 @@ async function AcceptanceCard({
 
         {acceptance.additionalComments ? (
           <div className="space-y-1">
-            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            <p className="text-label text-muted-foreground">
               {t("comments")}
             </p>
             <p className="text-xs whitespace-pre-wrap">{acceptance.additionalComments}</p>
@@ -948,7 +952,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 function ClientField({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-0.5">
-      <p className="text-2xs font-medium tracking-wide text-muted-foreground uppercase">
+      <p className="text-label text-muted-foreground">
         {label}
       </p>
       <p className="break-words">{value}</p>

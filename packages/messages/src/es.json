@@ -3394,6 +3394,16 @@
       "document": "Documento {n}",
       "retry": "Reintentar {name}",
       "remove": "Quitar {name}"
+    },
+    "notificationPrefs": {
+      "row": "Notificaciones",
+      "rowHint": "Lo que te llega por correo, en la campana y en este teléfono",
+      "subtitle": "Qué avisos recibes de {company}: cada interruptor vale para el correo, la campana y este teléfono. Lo decides tú, no la empresa.",
+      "groups": {
+        "jobs": "Obras",
+        "clock": "Reloj",
+        "sales": "Ventas"
+      }
     }
   },
   "timeclockSettings": {

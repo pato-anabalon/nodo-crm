@@ -47,6 +47,7 @@ export default function CompanyLayout() {
       <Stack.Screen name="todo-lists/[id]/index" options={{ title: t("todos.title") }} />
       <Stack.Screen name="todo-lists/[id]/edit" options={{ presentation: "modal", title: t("todos.editList") }} />
       <Stack.Screen name="todo-lists/[id]/reorder" options={{ presentation: "modal", title: tm("todos.reorderTodos") }} />
+      <Stack.Screen name="notification-settings" options={{ title: tm("notificationPrefs.row") }} />
       <Stack.Screen name="jobs/[id]/scope" options={{ title: t("scope.title") }} />
       <Stack.Screen name="jobs/[id]/people" options={{ title: t("people.title") }} />
       <Stack.Screen name="jobs/[id]/people-add" options={{ presentation: "modal", title: t("people.add") }} />

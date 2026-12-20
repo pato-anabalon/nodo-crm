@@ -82,6 +82,43 @@ export function useMarkRead() {
   });
 }
 
+export type NotificationPrefs = { groups: { group: "jobs" | "clock" | "sales"; kinds: { kind: string; enabled: boolean }[] }[] };
+
+/** This person's notice switches in this company, only the groups their profile reaches. */
+export function useNotificationPrefs() {
+  const auth = useAuth();
+  return useQuery({
+    queryKey: [auth.company, "notification-prefs"],
+    queryFn: ({ signal }) => api<NotificationPrefs>("/notification-preferences", { auth, signal }),
+  });
+}
+
+/** One switch, flipped at once and put back if the server says no. */
+export function useSetNotificationPref() {
+  const auth = useAuth();
+  const client = useQueryClient();
+  const key = [auth.company, "notification-prefs"];
+
+  return useMutation({
+    mutationFn: (input: { kind: string; enabled: boolean }) => api("/notification-preferences", { method: "PUT", body: input, auth }),
+    onMutate: async ({ kind, enabled }) => {
+      await client.cancelQueries({ queryKey: key });
+      const before = client.getQueryData<NotificationPrefs>(key);
+      if (before) {
+        client.setQueryData<NotificationPrefs>(key, {
+          groups: before.groups.map((group) => ({
+            ...group,
+            kinds: group.kinds.map((entry) => (entry.kind === kind ? { ...entry, enabled } : entry)),
+          })),
+        });
+      }
+      return { before };
+    },
+    onError: (_error, _input, context) => context?.before && client.setQueryData(key, context.before),
+    onSettled: () => client.invalidateQueries({ queryKey: key }),
+  });
+}
+
 export function useJob(id: string) {
   const auth = useAuth();
   return useQuery({

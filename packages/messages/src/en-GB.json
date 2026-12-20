@@ -3394,6 +3394,16 @@
       "document": "Document {n}",
       "retry": "Try {name} again",
       "remove": "Remove {name}"
+    },
+    "notificationPrefs": {
+      "row": "Notifications",
+      "rowHint": "What reaches you by email, in the bell and on this phone",
+      "subtitle": "Which notices you get from {company}: one switch covers the email, the bell and this phone. It’s your choice, not the company’s.",
+      "groups": {
+        "jobs": "Jobs",
+        "clock": "Clock",
+        "sales": "Sales"
+      }
     }
   },
   "timeclockSettings": {

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { requireCompanyContext, requirePermission } from "@/lib/auth/session";
 import { isNotificationKind } from "./preferences";
+import { setPreference } from "./preferences-service";
 import { addExtraRecipient, removeExtraRecipient } from "./extra-recipients";
 import { markAllRead, markRead } from "./inbox";
 
@@ -22,13 +23,7 @@ export async function setNotificationPreferenceAction(
   const ctx = await requireCompanyContext();
   if (!isNotificationKind(kind)) return { error: "Unknown notification kind" };
 
-  await ctx.db.notificationPreference.upsert({
-    where: {
-      userId_companyId_kind: { userId: ctx.user.id, companyId: ctx.company.id, kind },
-    },
-    create: { userId: ctx.user.id, companyId: ctx.company.id, kind, enabled },
-    update: { enabled },
-  });
+  await setPreference(ctx, kind, enabled);
 
   revalidatePath("/settings/notifications");
   return {};

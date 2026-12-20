@@ -1,5 +1,7 @@
 import Constants from "expo-constants";
-import { ScrollView, View } from "react-native";
+import { Link } from "expo-router";
+import { Bell, ChevronRight } from "lucide-react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { Text } from "@/components/text";
 import { useTranslations } from "use-intl";
 import { Button } from "@/components/button";
@@ -9,7 +11,8 @@ import { Segmented } from "@/components/segmented";
 import { useAppearance } from "@/lib/appearance";
 import { useMe } from "@/lib/queries";
 import { useSession } from "@/lib/session";
-import { cardShadow } from "@/lib/surface";
+import { useColor } from "@/lib/brand";
+import { brandWash, cardShadow } from "@/lib/surface";
 
 /** Who is signed in, where, and the two ways out: another company, or signing out of this phone. */
 export default function Profile() {
@@ -42,6 +45,8 @@ export default function Profile() {
           </View>
         ) : null}
 
+        <NotificationsRow />
+
         <AppearancePicker />
 
         <View className="gap-stack">
@@ -54,6 +59,33 @@ export default function Profile() {
         </Text>
       </ScrollView>
     </Screen>
+  );
+}
+
+/** The way to which notices reach this phone — and the email and the bell, which the same switches govern. */
+function NotificationsRow() {
+  const t = useTranslations("mobile.notificationPrefs");
+  const icon = useColor("brand-ink");
+  const chevron = useColor("muted-foreground");
+  const chip = brandWash(useColor("primary"))?.backgroundColor;
+
+  return (
+    <Link href="/notification-settings" asChild>
+      <Pressable
+        accessibilityRole="button"
+        className="min-h-16 flex-row items-center gap-3 rounded-xl border border-muted bg-card px-card-pad py-3 active:bg-muted"
+        style={cardShadow}
+      >
+        <View className="size-10 items-center justify-center rounded-lg bg-muted" style={chip ? { backgroundColor: chip } : undefined}>
+          <Bell size={20} color={icon} />
+        </View>
+        <View className="flex-1 gap-0.5">
+          <Text className="text-headline text-card-foreground">{t("row")}</Text>
+          <Text className="text-footnote text-muted-foreground">{t("rowHint")}</Text>
+        </View>
+        <ChevronRight size={20} color={chevron} />
+      </Pressable>
+    </Link>
   );
 }
 

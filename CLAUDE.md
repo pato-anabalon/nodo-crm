@@ -1684,6 +1684,12 @@ the notices and the emails come out identical whichever side did it.
   looked for on the job in the address, a write-up left out of an edit kept.
   The write-up is edited in the app's Tiptap with the quote's `basic`
   toolbar. The line's schema is `scope-schema.ts`, apart from the database.
+- **Notice switches from the phone** (`GET`/`PUT /notification-preferences`):
+  the web's opt-outs, one switch for the email, the bell and the push,
+  through the same `setPreference` the web's checkbox uses. They come
+  grouped — jobs, the clock, sales — and only the groups the profile
+  reaches (`preferenceGroupsFor`, pure; a test holds every kind to one
+  group), so somebody on site isn't asked about leads.
 - **A comment is edited or deleted at `/comments/<id>`**, wherever it is,
   under the web's `commentGuard`: the job, the author and the subject read
   off the row, the subject's read permission too, and somebody else's
